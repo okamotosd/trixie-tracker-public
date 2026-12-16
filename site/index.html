@@ -114,6 +114,8 @@ th:first-child,td:first-child{text-align:left;font-weight:600}
 .sug li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;cursor:pointer}.sug li:hover,.sug li[aria-selected=true]{background:#eef0fd}
 .sug b{min-width:64px;font-size:14px}.sug span{flex:1;min-width:0;font-size:13px;line-height:1.35}.sug small{font-size:11px;color:var(--mute);white-space:nowrap}
 .about{margin:14px 0 0;font-size:14px;line-height:1.55}.about.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.sumabout{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin-bottom:12px}.sumabout h3{font-size:14px;margin:12px 0 0}.sumabout .about{margin-top:6px}
+.sumt th,.sumt td{vertical-align:top;white-space:normal}@media(max-width:640px){.sumt th,.sumt td{padding-left:4px;padding-right:4px}}.sumt small{display:block;font-size:12px;color:var(--mute)}.wsum{margin:4px 0 12px}.wsum[hidden]{display:none}.wmore{margin-bottom:8px}
 .more{border:0;background:none;padding:4px 0 0;font:inherit;font-size:13px;font-weight:600;color:var(--a);cursor:pointer}
 .news{list-style:none;margin:8px 0 0;padding:0}.news li{padding:10px 0;border-top:1px solid var(--line)}.news li:first-child{border-top:0}
 .news a{display:block;color:var(--ink);font-weight:600;font-size:14px;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}.news a:hover{color:var(--a)}.news small{font-size:12px;color:var(--mute)}
@@ -193,6 +195,7 @@ th:first-child,td:first-child{text-align:left;font-weight:600}
  <div class="cwrap"><canvas id="ch2" role="img" aria-label="Line chart of total return for the ticker and its comparison, with dividends reinvested"></canvas></div></div>
  <p class="note" id="c2note" hidden></p>
 </div>
+<div class="chart box" id="c_sum" hidden><h2 class="ct">About these two</h2><p class="cs">Today's view, whatever range is picked above. Ratings and targets are analyst opinions, not advice.</p><div id="c_sumb"></div></div>
 <div class="chart box" id="c_flow" hidden><h2 class="ct">Money flow</h2><p class="cs">Over the range picked above. Above the 70 line is often called overbought, below the 30 line oversold. Last 14 trading days at each point. Something to check, not a buy or sell signal.</p><div id="c_flb"></div></div>
 <div class="chart box" id="c_stats" hidden><h2 class="ct">Side by side</h2><p class="cs" id="c_kcs"></p><div class="tw"><table class="ktab"><thead id="c_kh"></thead><tbody id="c_kb"></tbody></table></div></div>
 <div class="how box"><details><summary>How this works</summary>
@@ -569,7 +572,7 @@ async function run(){
   m.textContent="";
   history.replaceState(null,"","?t="+A+(mode!=="sp"?"&b="+B:"")+"&r="+rng);
   render();
-  $("c_stats").hidden=true;loadSide(cur);
+  $("c_stats").hidden=true;loadSide(cur);loadCompareSum(cur);
   {const mine=cur,g=await getDivs(tr?[A]:[A,fp?bench.fund:B]);if(cur===mine){cur.divs=g.msg?null:g.divs;cur.divMsg=g.msg;
     if(fp&&!g.msg)cur.tr=new Map(trAdj(fp.dates,fp.close,g.divs[bench.fund]).map((v,i)=>[fp.dates[i],v]));render()}}
  }catch(e){m.className="msg err";m.textContent=e.message}
@@ -800,6 +803,51 @@ async function loadSide(mine){
  $("c_kcs").textContent="Tap a row to see what it means. From Yahoo Finance. Today's figures, whatever range is picked above."+(A===b?` ${A} is itself the fund that stands in for ${bl}, so there is one column.`:b!==B?` An index has no fee or beta of its own, so ${b}, a fund that tracks ${bl}, stands in.`:"")+(xa.kind==="stock"||xb.kind==="stock"?" Companies have no standard deviation here. See Ups and downs above.":"");
  $("c_kh").innerHTML=`<tr><th></th><th>${esc(A)}</th>${A===b?"":`<th>${esc(b)}</th>`}</tr>`;
  $("c_kb").innerHTML=rows}
+// ---------- ticker summary, shared by Compare and the Watchlist cards
+const sumCache=new Map();
+function sumData(sym){
+ const hit=sumCache.get(sym);
+ if(hit&&Date.now()-hit.at<600000)return hit.p;
+ const end=FULL(),ix=sym.startsWith("^"),ask_=(action,params)=>api(action,params).catch(e=>({error:e.message}));
+ const p=Promise.all([ABOUT[sym]?{text:ABOUT[sym]}:ask_("about",{symbol:sym}),ix?{none:true}:ask_("analyst",{symbol:sym}),
+  ask_("prices",{symbols:sym,start:addDays(end,-1826-320),end}),ask_("quotes",{symbols:sym})])
+  .then(([about,analyst,prices,quotes])=>{
+   const x=prices.series&&prices.series[sym],q=quotes.quotes&&quotes.quotes[0];
+   // A failed answer is asked for again next time
+   if(about.error||analyst.error||!x||x.error||!q||q.error)sumCache.delete(sym);
+   return{sym,about,analyst,x:x&&!x.error?x:null,q:q&&!q.error?q:null}});
+ sumCache.set(sym,{at:Date.now(),p});return p}
+// Each row is [label, function of one ticker's data giving [value, note]]
+const SUM_ROWS=[
+ ["Analyst rating",d=>{const j=d.analyst;
+  if(j.source==="yahoo"&&j.rating)return[YKEY[j.rating.key]||word(6-j.rating.mean),j.rating.n?j.rating.n+" analysts":""];
+  const r=j.ratings&&j.ratings[0];
+  return r&&total(r)?[word(score(r)),total(r)+" analysts"]:[j.error?"did not load":"n/a",""]}],
+ ["Average price target",d=>{const t=d.analyst.targets,price=d.q?d.q.price:0;
+  if(!t||!t.mean)return[d.analyst.error?"did not load":"n/a",""];
+  const up=price?t.mean/price-1:null;
+  return[money(t.mean),up===null?"":`${Math.abs(up*100).toFixed(1)}% ${up>=0?"above":"below"} today`]}],
+ ["Monthly trend",d=>{if(NO_TREND.includes(d.sym))return["n/a",""];
+  const t=d.x&&trendCheck(d.x.dates,d.x.close,nyToday());
+  return t?[t.above?"Above":"Below","since "+trendMonth(t.since)+(t.older?" or earlier":"")+(Math.abs(t.gap)<.005?", close to the line":"")]:["n/a",""]}],
+ ["200-day average",d=>{const c=d.x&&d.x.close,avg=c&&sma(c,200)[c.length-1];
+  if(!avg)return["n/a",""];const g=c[c.length-1]/avg-1;return[`${Math.abs(g*100).toFixed(1)}% ${g>=0?"above":"below"}`,""]}],
+ ["Year high",d=>{const q=d.q;if(!q||!q.hi52)return["n/a",""];const off=+((1-q.price/q.hi52)*100).toFixed(1);
+  return off<=0?["At year high",""]:[off.toFixed(1)+"% below",""]}]];
+function sumHtml(list,labels){
+ const many=list.length>1;
+ return`<div class="sumabout">${list.map((d,i)=>`<div>${many?`<h3>${esc(labels[i])}</h3>`:""}<p class="about cut">${esc(d.about.text||(d.about.error?"The description did not load.":"No description from Yahoo."))}</p><button type="button" class="more sumfull" aria-expanded="false" hidden>More</button></div>`).join("")}</div>`+
+  `<div class="tw"><table class="sumt">${many?`<thead><tr><th></th>${labels.map(l=>`<th>${esc(l)}</th>`).join("")}</tr></thead>`:""}<tbody>${SUM_ROWS.map(([name,f])=>`<tr><td>${name}</td>${list.map(d=>{const[v,n]=f(d);return`<td>${esc(v)}${n?`<small>${esc(n)}</small>`:""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`+
+  (list.some(d=>!d.analyst.targets&&!d.analyst.error)?'<p class="cs">Funds and indexes have no analyst rating or price target.</p>':"")}
+// The More button shows only where the description is cut off
+const sumCuts=box=>box.querySelectorAll(".sumfull").forEach(b=>{const t=b.previousElementSibling;b.hidden=t.scrollHeight<=t.clientHeight+1;
+ b.onclick=()=>{const open=t.classList.toggle("cut")===false;b.textContent=open?"Less":"More";b.setAttribute("aria-expanded",open)}});
+async function loadCompareSum(mine){
+ const{A,B}=mine;$("c_sum").hidden=false;$("c_sumb").innerHTML='<p class="note">Loading...</p>';
+ const list=await Promise.all([sumData(A),sumData(B)]);
+ if(cur!==mine)return;
+ $("c_sumb").innerHTML=sumHtml(list,[A,B].map(x=>{const i=INDEXES.find(v=>v[0]===x);return i?i[1]:x}));
+ sumCuts($("c_sumb"))}
 // ---------- description and news, loaded after the prices so they never hold up the page
 async function loadAbout(sym,mine){
  let j;try{j=await ask("about",sym)}catch(e){return}
@@ -1008,9 +1056,21 @@ async function wlFlow(el,s,from,run){
 function wlCards(){
  if(wlObs)wlObs.disconnect();
  wlCharts.forEach(c=>c.destroy());wlCharts.clear();wlFlows.forEach(c=>c.destroy());wlFlows.clear();
- $("w_cards").innerHTML=wl.map(s=>`<div class="chart box" data-s="${esc(s)}"><h2 class="ct">${esc(wlName(s))}</h2><p class="cs">Loading...</p><p class="cs wtrend" hidden></p><div class="cwrap"><canvas role="img" aria-label="${esc(wlName(s))} price with 50-day and 200-day average lines"></canvas></div><div class="wflow" hidden><p class="cs" style="min-height:0;margin-top:12px">Money flow</p><div class="cwrap flw"><canvas role="img" aria-label="${esc(wlName(s))} money flow with lines at 70 and 30"></canvas></div></div></div>`).join("");
+ $("w_cards").innerHTML=wl.map(s=>`<div class="chart box" data-s="${esc(s)}"><h2 class="ct">${esc(wlName(s))}</h2><p class="cs">Loading...</p><p class="cs wtrend" hidden></p><button type="button" class="more wmore" aria-expanded="false">More about this</button><div class="wsum" hidden></div><div class="cwrap"><canvas role="img" aria-label="${esc(wlName(s))} price with 50-day and 200-day average lines"></canvas></div><div class="wflow" hidden><p class="cs" style="min-height:0;margin-top:12px">Money flow</p><div class="cwrap flw"><canvas role="img" aria-label="${esc(wlName(s))} money flow with lines at 70 and 30"></canvas></div></div></div>`).join("");
  wlObs=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){wlObs.unobserve(e.target);wlCard(e.target)}}),{rootMargin:"200px"});
- [...$("w_cards").children].forEach(el=>wlObs.observe(el))}
+ [...$("w_cards").children].forEach(el=>{wlObs.observe(el);
+  el.querySelector(".wmore").onclick=()=>{const s=el.dataset.s;if(wlMore.has(s))wlMore.delete(s);else wlMore.add(s);wlSum(el)};
+  if(wlMore.has(el.dataset.s))wlSum(el)})}
+// The summary loads only for cards you open, and stays open when the range changes
+const wlMore=new Set();
+async function wlSum(el){
+ const s=el.dataset.s,b=el.querySelector(".wmore"),box=el.querySelector(".wsum"),open=wlMore.has(s);
+ b.textContent=open?"Show less":"More about this";b.setAttribute("aria-expanded",open);box.hidden=!open;
+ if(!open)return;
+ box.innerHTML='<p class="note">Loading...</p>';
+ const d=await sumData(s);
+ if(!el.isConnected||!wlMore.has(s))return;
+ box.innerHTML=sumHtml([d],[wlName(s)]);sumCuts(box)}
 // ----- all on one chart, as % change from the start of the range
 async function wlTogether(){
  const list=wl.slice(0,WL_LINES),mine=++wlAllRun;
