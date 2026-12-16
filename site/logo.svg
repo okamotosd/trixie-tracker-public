@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Trixie the triceratops: favicon and header logo -->
+<g stroke="#1f5446" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#c9e86b"><circle cx="9.5" cy="34" r="5.5"/><circle cx="11" cy="21" r="5.5"/><circle cx="19.5" cy="11" r="5.5"/><circle cx="32" cy="7.5" r="5.5"/><circle cx="44.5" cy="11" r="5.5"/><circle cx="53" cy="21" r="5.5"/><circle cx="54.5" cy="34" r="5.5"/></g>
+<path fill="#3fae78" d="M32 9C46 9 56 19 56 31C56 39 50 45 42 46H22C14 45 8 39 8 31C8 19 18 9 32 9Z"/>
+<path fill="#86dba4" d="M32 22C45 22 50 30 48.5 39C47.5 45 43 47 41.500 52C40 58 37 61 32 61C27 61 24 58 22.500 52C21 47 16.500 45 15.500 39C14 30 19 22 32 22Z"/>
+<path fill="#fff6dc" d="M19.500 28C15 21 13.500 13 15 4.500C22 9 26.500 16 27.500 24C25 27 22 28.500 19.500 28Z"/>
+<path fill="#fff6dc" d="M44.500 28C49 21 50.500 13 49 4.500C42 9 37.500 16 36.500 24C39 27 42 28.500 44.500 28Z"/>
+<path fill="#fff6dc" d="M27.500 48C28.500 43 30 40 32 38.500C34 40 35.500 43 36.500 48C33.500 50 30.500 50 27.500 48Z"/>
+<path fill="none" d="M27.500 54Q32 57.500 36.500 54"/>
+</g>
+<g fill="#ff7b9c" opacity=".65"><ellipse cx="20.500" cy="43" rx="3.400" ry="2.200"/><ellipse cx="43.500" cy="43" rx="3.400" ry="2.200"/></g>
+<g fill="#17302a"><ellipse cx="23.500" cy="35.500" rx="3.800" ry="4.400"/><ellipse cx="40.500" cy="35.500" rx="3.800" ry="4.400"/></g>
+<g fill="#fff"><circle cx="24.800" cy="33.800" r="1.600"/><circle cx="41.800" cy="33.800" r="1.600"/><circle cx="22.500" cy="37.500" r=".700"/><circle cx="39.500" cy="37.500" r=".700"/></g>
+</svg>

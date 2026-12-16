@@ -1,0 +1,7 @@
+{
+  "name": "trixie-tracker",
+  "compatibility_date": "2026-12-12",
+  // Serves site/ and the market data helper at /api/ (worker/index.js)
+  "main": "worker/index.js",
+  "assets": { "directory": "./site", "binding": "ASSETS" }
+}

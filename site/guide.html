@@ -1,0 +1,567 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How this site works</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#eef1f7;--panel:#fff;--ink:#14182b;--mute:#636b80;--line:#e6eaf2;--soft:#f3f5fa;--a:#4a4af0;--hit:#ffe58a}
+:root[data-theme=dark]{--hit:#6b5a12}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Inter","SF Pro Display","Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+.box{background:var(--panel);border-radius:22px;box-shadow:0 1px 2px rgba(20,30,70,.04),0 8px 24px rgba(20,30,70,.04)}
+.find{position:sticky;top:var(--toph,0px);z-index:5;background:var(--bg);padding:8px 0}
+.find input{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:11px 16px}
+.find input:focus{outline:none;border-color:var(--a)}
+.count{margin:4px 4px 0;font-size:13px;color:var(--mute);min-height:20px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.toc a{background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a:focus-visible{color:var(--a)}
+section{scroll-margin-top:96px;margin-bottom:22px}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{margin:0 0 10px;color:var(--mute);font-size:14px}
+article{padding:16px 22px;margin-bottom:10px;overflow-wrap:break-word}
+h3{font-size:16px;margin:0 0 6px}
+h4{font-size:13px;margin:12px 0 2px;color:var(--mute)}
+p{margin:6px 0}ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
+pre.f{margin:8px 0;padding:10px 14px;background:var(--soft);border-radius:12px;font:13px/1.6 Consolas,"SF Mono",Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font-family:Consolas,"SF Mono",Menlo,monospace;font-size:.92em;background:var(--soft);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.ex{font-size:13px;color:var(--mute);margin:4px 0}
+.tw{overflow-x:auto;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);text-align:left;padding:6px 10px 6px 0;font-weight:600}
+td{padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+mark{background:var(--hit);color:inherit;border-radius:3px}
+.none{padding:18px 22px}
+.btn{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:999px;background:var(--a);color:#fff;padding:7px 16px;cursor:pointer}
+@media(min-width:1000px){.wrap{max-width:1180px;padding:28px 28px 72px}
+ .cols{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
+ .toc{position:sticky;top:calc(var(--toph,0px) + 84px);flex-direction:column;flex-wrap:nowrap;max-height:calc(100vh - var(--toph,0px) - 100px);overflow-y:auto}
+ .toc a{border-radius:10px}}
+@media(max-width:640px){article{padding:14px 16px}th,td{font-size:13px;padding-right:8px}}
+@media print{.find,.toc{display:none}.cols{display:block}}
+</style><link rel="stylesheet" href="theme.css"><script src="theme.js"></script></head><body><div class="wrap">
+<header class="top"><b><img src="logo.svg" alt="" width="34" height="34">Trixie Tracker</b><nav aria-label="Pages"><a href="./">Markets</a><a href="portfolio.html">My investments</a><a href="guide.html" aria-current="page">Guide</a></nav><div class="acts"></div></header>
+<div class="find" role="search"><input id="q" type="search" placeholder="Search, such as dividend" aria-label="Search the guide" autocomplete="off" spellcheck="false">
+<p class="count" id="count" role="status"></p></div>
+<div class="cols">
+<nav class="toc" id="toc" aria-label="Sections"></nav>
+<main id="main">
+<div class="box none" id="none" hidden><p>Nothing matches. Try one word, such as <code>VOO</code> or <code>high</code>.</p><button type="button" class="btn" id="clear">Clear search</button></div>
+
+<section id="start" data-t="Start here">
+<h2>Start here</h2>
+<p class="lead">Last updated Dec 16, 2026. Amounts in the examples are made up.</p>
+<article class="box"><h3>Pages and tabs</h3>
+<div class="tw"><table><thead><tr><th>Where</th><th>What it answers</th><th>Data from</th></tr></thead><tbody>
+<tr><td><a href="./">Research</a></td><td>How is this market, fund or company doing today and over time?</td><td>Market data helper</td></tr>
+<tr><td><a href="./">Compare</a></td><td>Did this ticker beat the S&amp;P 500, Dow Jones, Nasdaq or another ticker?</td><td>Market data helper</td></tr>
+<tr><td><a href="./?tab=watchlist">Watchlist</a></td><td>What are my tickers doing, with trend lines?</td><td>Market data helper, list saved in this browser</td></tr>
+<tr><td><a href="portfolio.html">My investments</a></td><td>Am I ahead of or behind putting the same money in VOO?</td><td>Your own Google Sheet</td></tr>
+</tbody></table></div><p>Research, Compare and Watchlist are tabs on the Markets page.</p></article>
+<article class="box"><h3>How the pieces fit</h3>
+<pre class="f">Research, Compare, Watchlist  &gt;  /api/ on this site  &gt;  Yahoo Finance
+Consumer sentiment            &gt;  /api/ on this site  &gt;  University of Michigan (FRED as backup)
+My investments                &gt;  your Google Sheet's web app
+Your Sheet, each morning      &gt;  Yahoo Finance (new daily prices)</pre>
+<p>Yahoo's feeds are unofficial. They can change or block requests without notice.</p></article>
+</section>
+
+<section id="refresh" data-t="How fresh it is">
+<h2>How fresh it is</h2>
+<p class="lead">The site saves answers for a while, so a reload may show the same numbers.</p>
+<article class="box" data-k="cache update reload stale delay"><h3>Refresh times</h3>
+<div class="tw"><table><thead><tr><th>What</th><th>Saved for</th><th>Redraws by itself</th></tr></thead><tbody>
+<tr><td>Market strip and watchlist prices</td><td>1 minute</td><td>Every 2 minutes while the page is on screen</td></tr>
+<tr><td>Lows, highs and past year</td><td>15 minutes</td><td>No</td></tr>
+<tr><td>News</td><td>15 minutes</td><td>No</td></tr>
+<tr><td>Daily prices (Compare, Watchlist charts)</td><td>1 hour</td><td>No</td></tr>
+<tr><td>Key stats and Side by side</td><td>1 hour</td><td>No</td></tr>
+<tr><td>Money flow chart</td><td>15 minutes</td><td>No</td></tr>
+<tr><td>Dividends, analyst data, sentiment</td><td>6 hours</td><td>No</td></tr>
+<tr><td>Name search, company descriptions</td><td>1 day</td><td>No</td></tr>
+<tr><td>My investments answer from your Sheet</td><td>10 minutes</td><td>No</td></tr>
+<tr><td>My investments top number, account list</td><td>Quotes, 1 minute</td><td>Every 2 minutes while the page is on screen</td></tr>
+</tbody></table></div>
+<ul><li>Expect Yahoo prices to run up to 15 minutes behind.</li>
+<li>Expect the Research headline price to differ slightly from the strip at times. It is saved longer.</li>
+<li>Expect the My investments chart to end at the last close. The Sheet adds prices each morning. The top number, account list use newer quotes.</li></ul></article>
+<article class="box" data-k="where saved stored storage local browser cache cloudflare worker memory google apps script localStorage privacy"><h3>Where things are saved</h3>
+<div class="tw"><table><thead><tr><th>Place</th><th>What is there</th><th>How long</th></tr></thead><tbody>
+<tr><td>This browser's site storage (localStorage)</td><td>Watchlist, theme, Sheet link and token, statement check, Undo text</td><td>Until you clear site data</td></tr>
+<tr><td>The open page's memory</td><td>Charts and data already loaded</td><td>Until you reload or close it</td></tr>
+<tr><td>This browser's cache</td><td>Copies of market data answers</td><td>Up to the times above</td></tr>
+<tr><td>Cloudflare's cache, in the data center near you (not Worker memory)</td><td>Market data answers, shared by everyone on the site. A quote request lists tickers, never amounts.</td><td>Up to the times above</td></tr>
+<tr><td>Cloudflare Worker memory</td><td>Only the cookie Yahoo requires for company data</td><td>Temporary, can vanish at any time</td></tr>
+<tr><td>Google Apps Script cache</td><td>The My investments answer, and the Yahoo cookie</td><td>10 minutes, and 6 hours</td></tr>
+<tr><td>Your Google Sheet and its Script Properties</td><td>Accounts, transactions, prices, the token, the last added row</td><td>Until you delete it</td></tr>
+</tbody></table></div>
+<p>Cloudflare does not save your accounts or amounts. My investments gets them straight from your Sheet.</p></article>
+</section>
+
+<section id="research" data-t="Research">
+<h2>Research</h2>
+<p class="lead">Opens on the S&amp;P 500. Tap a market in the strip or search for a ticker.</p>
+<article class="box" data-k="layout order cards columns company fund index hidden missing gold bitcoin treasury"><h3>What you see for each ticker</h3>
+<div class="tw"><table><thead><tr><th>Card</th><th>Company</th><th>Fund</th><th>Market in the strip</th></tr></thead><tbody>
+<tr><td>Price targets</td><td>Yes, if Yahoo has them</td><td>No</td><td>No</td></tr>
+<tr><td>Key stats</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Market mood, Past returns</td><td>No</td><td>Yes</td><td>Stock indexes only</td></tr>
+<tr><td>Analyst rating</td><td>Yes</td><td>A note and links</td><td>A note</td></tr>
+<tr><td>Lows and highs, Past year, Recent news</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+</tbody></table></div>
+<ul><li>On a phone, Key stats comes first for a company or fund.</li>
+<li>Tap About these numbers, headlines or survey for the longer explanations.</li>
+<li>On a wide screen, read two columns: price targets, lows and highs and past year on the left, the other cards on the right.</li>
+<li>Use Compare with the S&amp;P 500, at the bottom, to open a company or fund on Compare.</li></ul></article>
+<article class="box" data-k="strip treasury vix gold bitcoin russell dow nasdaq change percent"><h3>Market strip</h3>
+<p>Nine markets: S&amp;P 500, Dow Jones, Nasdaq, Nasdaq-100, Russell 2000, 10-yr Treasury, VIX, Gold and Bitcoin. Phones show the percent change only, without the small chart.</p>
+<pre class="f">change  = latest price - previous close
+percent = latest price / previous close - 1</pre>
+<p>The small chart is today's prices in 5-minute steps. The dashed line is the previous close.</p><p>The strip is one row. It shows 3 markets on a phone and up to 9 on a wide screen. Use the arrows to see the rest.</p></article>
+<article class="box" data-k="suggestions ticker name lookup"><h3>Search box</h3>
+<ul><li>Type a company name or ticker. Up to 8 matches appear: stocks, ETFs, mutual funds, indexes and crypto.</li>
+<li>Press Look up with a name typed to get the first match. A real ticker stays as typed.</li>
+<li>Expect most non-US listings to be missing. Tickers with a dot are left out of the list.</li></ul></article>
+<article class="box" data-k="headline description about news pill"><h3>Headline, description and news</h3>
+<pre class="f">percent below year high = | price / year high - 1 |</pre>
+<p>The tag is green when the price is less than 5% below the year high, otherwise red.</p>
+<p>Company and fund descriptions come from Yahoo. The nine strip markets use text written for this site. News shows 3 headlines Yahoo links to the ticker, with up to 6 on tap.</p></article>
+<article class="box" data-k="price target analyst average median mean upside"><h3>Price targets</h3>
+<p>Where analysts think the price will be in about 12 months: low, average, median and high. Companies only, not funds or indexes. The card is hidden when there are none.</p>
+<pre class="f">percent above or below today = average target / today's price - 1
+dot position on the bar      = (value - left end) / (right end - left end)
+left end  = lower of the low target and today's price
+right end = higher of the high target and today's price</pre>
+<p class="ex">Example: average target $120, price $100. That is 20.0% above today.</p></article>
+<article class="box" data-k="range week month year 2 years 5 years max below high"><h3>Lows and highs</h3>
+<p>Uses the lowest and highest prices reached during the day, not just closes.</p>
+<div class="tw"><table><thead><tr><th>Row</th><th>Covers</th></tr></thead><tbody>
+<tr><td>Day</td><td>The latest trading day</td></tr>
+<tr><td>Week</td><td>The last 5 trading days</td></tr>
+<tr><td>Month, Year</td><td>The last 30 and 365 calendar days</td></tr>
+<tr><td>2 years, 5 years</td><td>The last 730 and 1,826 calendar days</td></tr>
+<tr><td>Max</td><td>All of Yahoo's monthly history. For indexes this starts in 1985 or 1992, not at their true start.</td></tr>
+</tbody></table></div>
+<pre class="f">where the price sits = (price - low) / (high - low)
+below high           = price / high - 1</pre>
+<p class="ex">Example: low $80, high $120, price $110. The dot sits at 75% and the price is 8.3% below the high.</p>
+<p>A "since" date under a row means the ticker's history is shorter than the period.</p></article>
+<article class="box" data-k="moving average 50-day 200-day trend chart sma"><h3>Past year chart and averages</h3>
+<p>Daily closes for a year, the 50-day and 200-day averages, and dashed lines at the year high and low.</p>
+<pre class="f">50-day average   = sum of the last 50 closes / 50
+200-day average  = sum of the last 200 closes / 200
+"X% above/below" = latest close / average - 1</pre>
+<p>Fewer closes than the average needs means the line stays empty and the text says there is not enough history. The Watchlist uses the same math.</p></article>
+<article class="box" data-k="rating strong buy hold sell score yahoo finnhub upgrade downgrade tipranks morningstar"><h3>Analyst rating</h3>
+<p><b>Yahoo (normal):</b> shows Yahoo's own score from 1 (strong buy) to 5 (strong sell), its one-word rating and the number of analysts. The bar and monthly table count analysts by rating, so they can lean a little differently from the score.</p>
+<p><b>Finnhub (backup, only if a key is set):</b> the scale flips, so higher is better.</p>
+<pre class="f">score = (5 x strong buy + 4 x buy + 3 x hold + 2 x sell + 1 x strong sell) / analysts
+
+4.5 and up  Strong buy
+3.5 and up  Buy
+2.5 and up  Hold
+1.5 and up  Sell
+below 1.5   Strong sell</pre>
+<p>Recent analyst changes shows the 3 newest, with up to 8 on tap. TipRanks and Morningstar are links only. Their scores are not copied here.</p></article>
+<article class="box" data-k="key stats expense ratio fee dividend yield beta standard deviation alpha nav inception volume market cap pe earnings ex-dividend shares"><h3>Key stats</h3>
+<p>Fund and company figures from Yahoo. The main ones show up front and the rest sit under More stats. Tap a stat to see what it means. Indexes, coins and futures have none, so the card is hidden for them. A figure Yahoo does not have is left out.</p>
+<ul><li><b>Funds show first:</b> expense ratio, dividend yield, beta, standard deviation, P/E and money flow.</li>
+<li><b>Companies show first:</b> market cap, P/E, dividend yield, beta, next earnings date and money flow.</li></ul>
+<div class="tw"><table><thead><tr><th>Stat</th><th>Shown for</th><th>How it is worked out</th></tr></thead><tbody>
+<tr><td>Expense ratio, NAV, inception date</td><td>Funds</td><td>As Yahoo reports them</td></tr>
+<tr><td>Standard deviation, alpha</td><td>Funds</td><td>Yahoo's 3 year figures</td></tr>
+<tr><td>Beta</td><td>Both</td><td>Yahoo's figure: 3 years for funds, 5 years for companies</td></tr>
+<tr><td>Price to earnings (P/E)</td><td>Both</td><td>Price / last 12 months' earnings per share</td></tr>
+<tr><td>Market cap, forward P/E, next earnings, shares outstanding</td><td>Companies</td><td>As Yahoo reports them</td></tr>
+<tr><td>Dividend yield</td><td>Both</td><td>Worked out here (below)</td></tr>
+<tr><td>Last ex-dividend date</td><td>Both</td><td>Newest date in Yahoo's dividend history, past 2 years</td></tr>
+<tr><td>Average volume</td><td>Both</td><td>Yahoo's 3 month daily average</td></tr>
+<tr><td>Money flow (14 days)</td><td>Both</td><td>Worked out here (see Money flow)</td></tr>
+</tbody></table></div>
+<pre class="f">dividend yield    = dividends with ex-dates in the past 365 days / latest price</pre>
+<p class="ex">Example: $2 of dividends in the past year on a $100 price is a 2.00% yield. A 0.03% expense ratio costs $3 a year per $10,000.</p>
+<p>Other sites can differ a little (yield, beta) because they use different periods. Total fund assets and the number of holdings are not shown.</p></article>
+<article class="box" data-k="money flow index mfi overbought oversold undersold volume"><h3>Money flow</h3>
+<p>A 0 to 100 score of buying against selling over the last 14 trading days. Shown in Key stats, Side by side and on Watchlist cards. Charts with lines at 70 and 30 sit under Past year on Research (one year), under each Watchlist card and in its own card on Compare (both follow the range picked). Needs a look flags holdings at 30 or below.</p>
+<pre class="f">typical price = (high + low + close) / 3
+dollars       = typical price x volume
+money flow    = 100 x dollars on days the typical price rose / dollars on days it rose or fell
+70 and up     overbought
+30 and below  oversold</pre>
+<p class="ex">Example: $300M traded on rising days and $100M on falling days is 100 x 300 / 400 = 75.</p>
+<p>It can stay high or low for weeks, so it is something to check, not a signal to buy or sell. Today's volume is partial while the market is open. No reading for mutual funds or indexes. On Research an index shows its fund's reading under Market mood and in the chart.</p></article>
+<article class="box" data-k="past returns 1 3 5 10 year average dividends reinvested performance"><h3>Past returns</h3>
+<p>Returns over 1, 3, 5 and 10 years, and what $10,000 became. For funds, and for stock indexes through a fund that tracks them: VOO, DIA, ONEQ, QQQM and IWM.</p>
+<pre class="f">a year, on average = (adjusted close now / adjusted close N years ago) ^ (1 / N) - 1
+$10,000 became     = 10,000 x (1 + that) ^ N</pre>
+<p>Yahoo's adjusted close reinvests dividends. The figures run to the latest price, so they differ from sites that stop at the last month end. A period longer than the fund's life says so.</p></article>
+<article class="box" data-k="market mood sentiment vix 200-day average year high index fund"><h3>Market mood</h3>
+<p>Shown for funds and stock indexes. Facts about today, with no overall score and no buy or sell call.</p>
+<pre class="f">against 200-day average = price / average of last 200 closes - 1
+against year high       = price / highest price of last 365 days - 1
+VIX                     = under 20 fairly calm, 20 to 30 uneasy, over 30 stressed</pre>
+<p>Consumer sentiment is the University of Michigan figure described below. VIX and sentiment are about the whole US, not one fund.</p></article>
+<article class="box" data-k="university of michigan economy mood fred cnn fear greed percentile"><h3>Consumer sentiment</h3>
+<p>A monthly University of Michigan survey about the whole US economy, not the ticker above. Higher is more upbeat. It is an index, not a percent.</p>
+<pre class="f">"Higher than X%" = months since 1978 below the latest value / all months since 1978
+                   (shows "Lower than 100 - X" when X is under 50)
+average          = sum of all months since 1978 / number of months</pre>
+<p>The chart opens on 5Y and can show 1M, 3M, 5M, YTD, 1Y, 3Y or 5Y, counted back from the newest month. YTD starts at the prior December. There is no 1D or 1W because the survey is monthly. The FRED backup runs a month behind. CNN Fear &amp; Greed is a link only.</p></article>
+</section>
+
+<section id="compare" data-t="Compare">
+<h2>Compare</h2>
+<p class="lead">One ticker against an index or a second ticker, over 1 month to 5 years. An empty Compare tab starts with the ticker on Research, or VXUS when Research shows an index.</p>
+<article class="box" data-k="range start date ytd align splits"><h3>Which days count</h3>
+<ul><li>Use only days when both sides have a price.</li>
+<li>Start on the last such day on or before the start of the range. YTD starts at the last close of the prior year.</li>
+<li>Start later, and say so, when one ticker is newer than the range.</li>
+<li>Count stock splits as already adjusted.</li></ul></article>
+<article class="box" data-k="return price change 10000 points ahead behind"><h3>Price change and points ahead</h3>
+<pre class="f">price change    = last close / first close - 1
+$10,000 becomes = 10,000 x (1 + price change)
+points ahead    = your percent - the other percent (both rounded to 1 decimal first)</pre>
+<p class="ex">Example: 12.34% against 9.96% shows as 12.3 and 10.0, so 2.3 pts ahead. Equal rounded numbers show "same as".</p></article>
+<article class="box" data-k="dividends reinvested total return ex-date DIA SP500TR XCMP"><h3>With dividends reinvested</h3>
+<p>Each dividend buys more shares at that day's close. No tax, no fees. Only ex-dividend dates after the first day count.</p>
+<pre class="f">start with 1 share
+on each ex-date: shares = shares x (1 + dividend per share / close)
+value each day   = shares x close</pre>
+<p class="ex">Example: a $1 dividend when the price is $100 turns 1 share into 1.01 shares.</p>
+<div class="tw"><table><thead><tr><th>Compare with</th><th>Price line</th><th>Dividend line</th></tr></thead><tbody>
+<tr><td>S&amp;P 500</td><td>The index</td><td>S&amp;P 500 total return index, no fees</td></tr>
+<tr><td>Nasdaq</td><td>Nasdaq Composite index</td><td>Its total return index, no fees</td></tr>
+<tr><td>Dow Jones</td><td>The index</td><td>DIA, a fund that tracks it, so its fee is included</td></tr>
+<tr><td>Another ticker</td><td>That ticker</td><td>That ticker with its own dividends</td></tr>
+</tbody></table></div>
+<p>Real brokers pay a few weeks after the ex-date, so this runs slightly ahead of a real account.</p></article>
+<article class="box" data-k="cagr annual per year drawdown biggest drop volatility ups and downs risk"><h3>Per year, biggest drop, ups and downs</h3>
+<pre class="f">years        = calendar days in the range / 365.25
+per year     = (1 + total change) ^ (1 / years) - 1     only for ranges of 365 days or more
+biggest drop = lowest value of (close / highest close so far) - 1
+daily move   = today's close / yesterday's close - 1
+ups and downs = standard deviation of daily moves x square root of 252</pre>
+<p class="ex">Examples: 33.1% over 3 years is 10.0% a year. Closes of 100, 120, 90, 110 have a biggest drop of 25.0% (120 to 90).</p>
+<p>Per year uses the dividend line when there is one. Biggest drop and ups and downs use price only.</p></article>
+<article class="box" data-k="side by side table expense ratio yield beta standard deviation pe"><h3>Side by side</h3>
+<p>Expense ratio, dividend yield, beta, standard deviation, P/E and money flow for both tickers. Same figures as Key stats on Research. They are today's figures and do not change with the range. Tap a row to see what it means.</p>
+<p>An index has no fee or beta, so a fund stands in: VOO for the S&amp;P 500, DIA for the Dow Jones, ONEQ for the Nasdaq. Funds show a 3 year beta and companies a 5 year one, so each cell says which. A row neither side has is left out.</p>
+<p>Companies have no standard deviation, so use Ups and downs for them. Comparing a fund that is also the stand-in, such as VOO with the S&amp;P 500, shows one column.</p></article>
+<article class="box" data-k="url link bookmark share"><h3>Save a comparison</h3>
+<p>Copy the address bar after comparing. It keeps the ticker, what it is compared with and the range.</p></article>
+</section>
+
+<section id="watchlist" data-t="Watchlist">
+<h2>Watchlist</h2>
+<p class="lead">Up to 20 tickers, saved in this browser only.</p>
+<article class="box" data-k="add remove reorder edit copy link phone quick add"><h3>Manage the list</h3>
+<ul><li>Add by name or ticker. BRK.B and BRK-B count as the same.</li>
+<li>Press Edit to move or remove.</li>
+<li>Press Copy link to move the list to another device. It asks before replacing a list.</li>
+<li>Tap a tile to open it on Research.</li></ul></article>
+<article class="box" data-k="tile day change year high 52 week"><h3>Tiles</h3>
+<pre class="f">day change      = latest price - previous close
+percent         = latest price / previous close - 1
+below year high = 1 - price / 52-week high</pre></article>
+<article class="box" data-k="card together chart percent change averages"><h3>Charts</h3>
+<ul><li><b>Each ticker:</b> price with 50-day and 200-day averages. Cards load as you scroll. Each card also gives the latest money flow, whatever range is picked.</li>
+<li><b>Together:</b> the first 8 tickers as percent change on one chart.</li></ul>
+<pre class="f">change over range = last close / first close - 1
+each point on Together = that day's close / the ticker's first close - 1</pre>
+<p>Price only: splits adjusted, dividends not included. A newer ticker starts later.</p></article>
+</section>
+
+<section id="mine" data-t="My investments">
+<h2>My investments</h2>
+<p class="lead">Rebuilds each account day by day from the Sheet and compares it with VOO. Until connected, it shows placeholder accounts: 401(k), Roth IRA, Brokerage and 529 Plan, with made-up history up to yesterday and each ticker's real move for today. Once a Sheet is connected, a fresh visit to the site opens this page; the Markets link still goes to Markets. The page has four tabs: <b>Overview</b> (total, comparison, accounts, chart, and two parts that open when tapped: <b>What made the difference</b> and <b>Your mix</b>), <b>Needs a look</b> (holdings that crossed your limits), <b>What if</b> (try a switch on paper) and <b>Manage</b> (add a transaction, check a statement, connect your Sheet). Each account shows once, with how far ahead or behind it is. Tap the account buttons above the chart to pick which lines it draws. For someone who only wants to know if their money is up or down, see Simple view below.</p>
+<article class="box" data-k="connect token web app link disconnect remove switch several multiple sheets another person name"><h3>Connect your Sheet</h3>
+<ul><li>Paste the web app link and token under Manage &gt; Connect your sheet, then press Save.</li>
+<li>Repeat on each phone or computer. Both stay in that browser only, and stay after your login ends.</li>
+<li>To keep them in a password manager, save the link as the username and the token as the password. Your browser may offer to do this after a successful connect.</li>
+<li>To look at another person's Sheet, press Add another sheet, enter a name, their link and token, then Save. Once two or more are saved, a Sheet menu appears at the top of the page. Pick a name to switch. The page reloads on the other Sheet. The name also shows under the tabs and in the browser tab title. Use Rename in the saved list to change one.</li>
+<li>Each saved Sheet keeps its own statement checks, typed numbers, compare ticker and Simple view setting. Nothing from one Sheet shows on another.</li>
+<li>Press Remove this sheet (or Remove beside a name) on a shared computer. It removes the link and token from this browser only, not from the Sheet.</li>
+<li>Keep them private. Together they open your data.</li></ul></article>
+<article class="box" data-k="simple view hide compare comparison VOO phone"><h3>Simple view</h3>
+<ul><li>Use it to show only your own money: totals, accounts and the chart. Under the total, one line says how much you are up or down on what you put in.</li>
+<li>To set it up on a phone: open My investments, connect the Sheet under Manage, then turn on the Simple view switch. Connect first, because a newly added Sheet starts with the switch off.</li>
+<li>To see everything again, open Manage and turn the switch off.</li>
+<li>It hides the comparison with VOO, What made the difference, What if, Needs a look and Your mix.</li>
+<li>It is saved in that browser, for each Sheet, so one phone can be simple while another shows everything.</li>
+<li>It only tidies the screen. Anyone using the browser can turn it off.</li></ul></article>
+<article class="box" data-k="needs a look flag signal rule limit oversold money flow one stock too large international floor 200-day average analyst target high review">
+<h3>Needs a look</h3>
+<p>Its own tab. Lists what has crossed one of five limits. One stock and international are judged across everything and show under All accounts. The 200-day, target and oversold flags show under each account that holds the ticker. The number on the tab counts each flag once. Tap an account name to close or open its list. A flag is a reason to review, not advice to buy or sell.</p>
+<pre class="f">one stock     = value of one company / everything, cash included      flags over 10%
+international = (developed + emerging) / stock value                 flags under 20%
+200-day       = latest price under the average of the last 200 closes
+target        = latest price at or above the average analyst target
+strong        = latest price at least 95% of the highest target      red line beside it
+oversold      = money flow of 30 or below (see Money flow)</pre>
+<p class="ex">Example: average target $100, highest $120. Nothing shows at $99. At $100 it says above the average target. At $114 or more it says near the highest target.</p>
+<ul><li>One stock counts only shares you hold yourself, not what your funds hold.</li>
+<li>International is not judged when unsorted tickers could change the answer. The percents come from Portfolio Funds and are estimates.</li>
+<li>Targets are for companies only, and need at least 3 analysts. They come from Yahoo, kept up to 6 hours. Analysts often move them after the price moves.</li>
+<li>Averages use daily closes, kept up to 1 hour. A ticker with under 200 closes is named and not judged.</li>
+<li>Change the limits, or turn a rule off, under Manage &gt; Needs a look limits. They stay in this browser, for each Sheet. The numbers above are the defaults.</li>
+<li>Oversold adds a sentence to a ticker's 200-day or target flag, or gets its own flag when there is neither. Mutual funds are not judged. Turn it off under Manage.</li>
+<li>The demo uses made-up averages, targets and money flow.</li></ul></article>
+<article class="box" data-k="why ahead behind voo helped hurt gap holding cash statement difference breakdown">
+<h3>What made the difference</h3>
+<p><strong>A line is not your profit.</strong> It shows how that holding did against buying VOO with the same money on the same date you bought it. When you sold, the comparison sells the same dollars of VOO that day.</p>
+<p class="ex">Example: put $1,000 into a stock now worth $1,300. If $1,000 of VOO bought that day would now be worth $1,200, the line shows +$100, although you made $300. A red line can still be a holding that made money, just less than VOO would have.</p>
+<p>Tap it on My investments, under the top number. It splits the difference from the compared ticker into one line per holding, plus cash, at the same latest prices as the headline. The lines add up to the total. The examples here use VOO.</p>
+<pre>holding = value now - same money in VOO
+cash    = cash now - same money in VOO
+total   = holdings + cash + statement (at the last close only)</pre>
+<ul><li>A dividend counts for the holding that paid it, and VOO's own dividends are reinvested.</li>
+<li>Money that waited before you bought shows under Cash. So do interest, fees and bonuses with no ticker.</li>
+<li>A holding you sold stays listed as sold.</li>
+<li>Statement difference appears only when your statement value replaces the rebuilt value.</li>
+<li>Without quotes, or with a Sheet script older than v19, it shows the last close and says so.</li></ul></article>
+<article class="box" data-k="what if switch move sell buy try simulate mix fees overlap before after tax">
+<h3>What if</h3>
+<p>Try moving money from one holding, or cash, into another ticker. Pick the account, what to move, the amount and the ticker. Nothing changes in your Sheet and no trade is placed.</p>
+<p>It shows now, after and the change for: stocks, bonds and cash, US and international, company size, largest holdings, yearly fund fees, and companies held twice or more.</p>
+<pre class="f">after = holdings now - amount from one + amount into the other</pre>
+<ul><li>Uses the latest prices. The total stays the same.</li>
+<li>Taxes on a sale, trading costs and future returns are not counted. It is not advice.</li>
+<li>A ticker you hold uses its row in Portfolio Funds. A new one is sorted from Yahoo, and kept for a day.</li>
+<li>The new-ticker sorting is rough. An international fund counts as all developed or all emerging, so a mixed one like VXUS shows no emerging markets until it has a row in Portfolio Funds.</li>
+<li>Overlap counts each fund's 10 biggest holdings only.</li></ul></article>
+<article class="box" data-k="mix diversification stocks bonds cash us international emerging large mid small largest holdings unsorted funds">
+<h3>Your mix</h3>
+<p>Shows how your money is spread, for all accounts or one. It describes the mix and does not suggest what to buy or sell.</p>
+<p><strong>Fund fees</strong> estimates what your funds cost in a year: value now x expense ratio from Yahoo. A $10,000 holding at 0.03% costs about $3 a year. Funds take it from their price, so no bill arrives. Single companies have no such fee. A fund with no ratio is named and left out. Ratios are kept up to 1 day.</p>
+<p><strong>Fund overlap</strong> shows companies you reach more than once: through two funds, or through a fund and your own shares. It is partial, because Yahoo lists only each fund's 10 biggest holdings, so the real overlap is usually larger. Lists are kept up to 1 day. GOOG and GOOGL count as one company, as do TSM and its Taiwan listing. A company listed in other countries under other tickers may count twice. Bond funds usually have no company list and are named as not checked.</p>
+<pre class="f">company dollars = your shares of it + each fund's value x the company's weight in that fund
+two funds in common (at least) = sum of the smaller weight for each company on both lists</pre>
+<p class="ex">Example: $10,000 in a fund that is 7% NVIDIA and $5,000 in one that is 6% NVIDIA is $700 + $300 = $1,000. The two funds have at least 6% in common from NVIDIA.</p>
+<pre class="f">category value = holding value x that category's percent in Portfolio Funds
+stocks, bonds, cash percent = category value / everything, cash included
+where and size percent      = category value / stock value
+largest holdings percent    = holding value / everything     (top 8)</pre>
+<ul><li>The percents are estimates that drift over time. Update them in the Portfolio Funds tab.</li>
+<li>"Unsorted" is a ticker with no row, or percents that add to less than 100. Add or fix the row, then press refresh.</li>
+<li>The same company inside two funds is not combined.</li></ul>
+<p><b>New tickers:</b> the Sheet adds a row marked "Auto" when you add a buy, and each morning. It never changes a row that is already there.</p>
+<ul><li>Companies: the country sets the region. Market value over $10 billion is large, under $2 billion is small.</li>
+<li>Funds: Yahoo gives the stock and bond split. Region and size are guessed from the fund's category, so a blended fund shows as all large or all developed. Edit those rows.</li>
+<li>A part Yahoo does not say stays blank and shows as Unsorted.</li>
+<li>Run <code>checkFunds</code> in Apps Script to see what Yahoo returns without writing anything.</li></ul></article>
+<article class="box" data-k="check statement reconcile match difference shares cash wrong">
+<h3>Check against a statement</h3>
+<ul><li>Open Check against a statement, pick the account and the statement's date, then press Start check.</li>
+<li>Type the shares and cash the statement shows. Leave a box blank to skip it, and enter 0 for something the statement does not have.</li>
+<li>Add a ticker the statement lists and your Sheet does not.</li>
+<li>Fix the Sheet, then press Start check again.</li>
+<li>What you type is saved in this browser, one statement per account, so it is still there after you leave the page. Press Clear what I typed to empty it.</li></ul>
+<pre class="f">Sheet shares and cash = every transaction up to and including that date
+difference            = Sheet - statement
+matches when          shares within 0.001, cash within $1</pre>
+<p>It compares shares and cash, not dollar values, since prices can differ by source. The statement numbers stay in your browser, and Disconnect removes them.</p></article>
+<article class="box" data-k="refresh reload update button edited sheet by hand"><h3>Refresh</h3>
+<ul><li>Press the round arrow button at the top after you edit the Sheet by hand. It skips the 10 minute wait and gets new quotes, which can be up to 1 minute old.</li>
+<li>It does not add closing prices. The Sheet adds those each morning.</li></ul></article>
+<article class="box" data-k="value cash shares replay buy sell deposit withdrawal statement gain money put in"><h3>Your value</h3>
+<p>Each transaction changes shares or cash:</p>
+<div class="tw"><table><thead><tr><th>Type</th><th>Shares</th><th>Cash</th><th>Money you put in</th></tr></thead><tbody>
+<tr><td>Deposit, Withdrawal</td><td></td><td>Adds the amount (withdrawals negative)</td><td>Adds the amount</td></tr>
+<tr><td>Buy</td><td>Adds</td><td>Subtracts the amount</td><td></td></tr>
+<tr><td>Sell</td><td>Subtracts</td><td>Adds the amount</td><td></td></tr>
+<tr><td>Split, Adjustment</td><td>Adds the number (negative removes)</td><td></td><td></td></tr>
+<tr><td>Cash</td><td></td><td>Sets the balance to the amount</td><td></td></tr>
+<tr><td>Anything else (Dividend, Fees, Bonus, interest)</td><td></td><td>Adds the amount (fees negative)</td><td></td></tr>
+</tbody></table></div>
+<pre class="f">rebuilt value = sum of (shares x that day's close) + cash
+gain          = value - money you put in</pre>
+<p><b>Top number:</b> today's value from live quotes, with today's change. The line under it and the account list use the same live values.</p>
+<pre class="f">VOO today = VOO value at last close x (latest VOO price / VOO price at last close)
+            + money added since
+ahead or behind = your live value - VOO today</pre>
+<p>If quotes are unavailable, these show the last close. The chart always ends at the last close.</p>
+<p><b>Value at last close</b> is the statement value from the Sheet when its date matches the last day shown. Otherwise it is the rebuilt value.</p></article>
+<article class="box" data-k="today holdings shares quote price change estimate cash last transaction"><h3>Today and holdings</h3>
+<p>Each account shows its value and its change. Pick Today, Month, Year or All time. Open an account to see each holding.</p>
+<pre class="f">value   = sum of (shares x latest quote) + cash
+change  = value - value at the previous close - deposits and withdrawals since
+percent = change / (value at the previous close + any deposit)
+holding % today = its change / (shares held at the previous close, at that price
+                  + anything bought since)</pre>
+<ul><li>A holding sold today stays listed, marked "sold".</li><li>Treat it as an estimate. It can differ from your broker.</li>
+<li>Quotes are cached 1 minute and refresh every 2 minutes. Only ticker symbols are sent for them, never amounts.</li>
+<li>A holding marked "last close" had no quote. "Not priced yet" means its price is from an earlier day.</li>
+<li>Check "Last transaction entered". Trades you have not entered are missing.</li></ul></article>
+<article class="box" data-k="month year all time gain loss percent sold other interest bonus fees"><h3>Month, year and all time</h3>
+<p>Month starts on the 1st, year on Jan 1, and all time at the account's first transaction. Each starts from the last close before that date.</p>
+<pre class="f">account gain  = value now - value at the start - deposits and withdrawals since
+holding gain  = value now - value at the start - buys since + sales and dividends since
+account %     = gain / (value at the start + net deposits, if positive)
+holding %     = gain / (value at the start + buys since)</pre>
+<ul><li>Sold holdings stay listed, marked "sold".</li>
+<li>"Other" is interest, bonuses and fees that belong to no ticker, so the rows add up to the account.</li>
+<li>These are simple percents, not per-year rates. A small account with bonuses can show a very large one.</li>
+<li>Selling and buying the same holding again adds to its buys, which lowers its percent.</li></ul></article>
+<article class="box" data-k="start new empty account add account already own holdings cash average price paid setup history">
+<h3>Start with what you own</h3>
+<p>You do not need old statements. On a connected Sheet, open Manage.</p>
+<ul><li><b>Add an account:</b> give it a nickname and a color. Never type an account number.</li>
+<li><b>I already own this:</b> ticker, shares and, if you know it, the average price you paid. <b>Cash I already have:</b> the amount.</li>
+<li>These count from the last market close. The comparison starts there, with the same money on both sides.</li>
+<li>With a price, the top of Overview shows your gain over what you paid. Without one, that holding's earlier gain is left out and named.</li>
+<li>With your full history, add each Deposit, Buy, Sell and Dividend with its real date instead. Do not enter both for the same holding.</li></ul>
+<pre class="f">gain over what you paid = value now - starting value and added + starting value of priced holdings - what you paid</pre></article>
+<article class="box" data-k="add transaction buy sell dividend deposit fee undo duplicate"><h3>Add a transaction</h3>
+<ul><li>Connect your Sheet, open Manage, then Add a transaction, fill it in, press Review, then Add to Sheet.</li>
+<li>Enter amounts as positive numbers. The script sets the sign from the type.</li>
+<li>Choose Buy, Sell, Dividend, Deposit, Withdrawal, Fee, Interest, Bonus or Share lending. Interest is saved as "Cash sweep payment".</li>
+<li>An entry dated after the last market close counts from the next morning price update. A new account appears then too.</li>
+<li>Use Undo to remove the last row added this way.</li>
+<li>Expect a warning if the Sheet already has the same row, and a refusal if you sell more shares than you hold.</li>
+<li>Enter splits and share adjustments in the Sheet.</li></ul></article>
+<article class="box" data-k="VOO benchmark same money ahead behind dividend difference"><h3>Same money in VOO</h3>
+<pre class="f">deposit or withdrawal:  VOO shares = VOO shares + amount / VOO close
+VOO ex-dividend date:   VOO shares = VOO shares x (1 + dividend / VOO close)
+VOO value             = VOO shares x VOO close
+
+ahead or behind = your value - VOO value
+headline percent = | ahead or behind | / VOO value</pre>
+<p class="ex">Example: $1,000 at $500 buys 2 shares. A $1.50 dividend at $510 makes 2.005882 shares. At $520 that is $1,043.06.</p>
+<p>A dividend is applied before the same day's money. A deposit on a non-trading day buys at the next close.</p></article>
+<article class="box" data-k="compare with any ticker benchmark qqqm vti other instead of voo"><h3>Compare with another ticker</h3>
+<p>Under the top number, pick VOO, QQQM or VTI from the list, or choose Other ticker and type one. "Live" beside the headline means it uses the latest prices. The headline, account list and chart then use that ticker. The choice stays in this browser.</p>
+<ul><li>VOO comes from your Sheet. Other tickers are worked out on the page from the money you put in on each date, with daily closes and dividends from Yahoo.</li>
+<li>For VOO the two methods agree closely.</li>
+<li>A ticker that started after your first deposit cannot be compared.</li>
+<li>What made the difference follows the ticker you pick and uses the same latest prices as the headline. That needs Code.gs v19 in your Sheet. Without it, VOO shows at the last close and other tickers show a note.</li>
+<li>One company says more about that stock than about how you invest. A broad fund is the fairer yardstick.</li></ul>
+<pre class="f">units = units + (money put in or taken out) / value of one unit that day
+value of one unit = previous x (close + dividend that day) / previous close
+ticker value = units x value of one unit</pre>
+<p class="ex">Example: a ticker goes from $100 to $110 and pays $1.10 that day. One unit goes from 100 to 111.10. $1,000 put in at the start is then $1,111.</p></article>
+<article class="box" data-k="xirr irr money weighted annual return a year"><h3>Return per year (money-weighted, XIRR)</h3>
+<p>Accounts for when money went in and out. It is the yearly rate r that makes this true:</p>
+<pre class="f">sum of ( flow / (1 + r) ^ (days since first flow / 365) ) = 0
+
+flows: deposits negative, withdrawals positive, ending value positive</pre>
+<p class="ex">Example: put in $1,000, worth $1,100 one year later. r = 10%.</p>
+<p>VOO's rate uses the same flows with the VOO value at the end. Bonuses count as gains. The rate shows only when one account is picked, and not for an account with under $1,000 put in or with cash left out.</p></article>
+<article class="box" data-k="tabs ranges today week 30 days separate combined show all chart gained lost"><h3>Tabs, chart and ranges</h3>
+<ul><li>Tap an account to show only it. Tap others to add or remove them.</li>
+<li>Pick Separate (a line per account) or Combined (one total).</li>
+<li>Read solid lines as you, dashed as VOO, dotted as money put in. Untick Show money I put in to hide the dotted lines.</li>
+<li>Ranges: Last day, This week, 30 days, 3 months, 6 months, 1 year, All.</li></ul>
+<pre class="f">gain over a range = (value - money in) at the end - (value - money in) at the start
+percent           = gain / value at the start     (not shown for All)</pre>
+<p>Subtracting money in keeps new deposits from looking like gains. The range changes the chart and the sentence under it. The range does not change the line at the top or the account list.</p></article>
+</section>
+
+<section id="sheet" data-t="Google Sheet">
+<h2>Google Sheet</h2>
+<p class="lead">One Sheet per person, in their own Google account.</p>
+<article class="box" data-k="tabs columns accounts txns prices dividends csv import"><h3>The Sheet tabs</h3>
+<div class="tw"><table><thead><tr><th>Tab</th><th>Columns</th></tr></thead><tbody>
+<tr><td>Portfolio Accounts</td><td>Key, Name, Where, Color, Values through, Statement value, Statement date, Cash view, Note, Estimated</td></tr>
+<tr><td>Portfolio Txns</td><td>Account, Date, Type, Symbol, Shares, Amount, Note, Paid. Type Owned is something you already had: Amount is its value then, Paid is what it cost.</td></tr>
+<tr><td>Portfolio Prices</td><td>Date, VOO, then one column per symbol. Actual closes, not split-adjusted.</td></tr>
+<tr><td>Portfolio VOO Dividends</td><td>Ex-date, Per share</td></tr>
+<tr><td>Portfolio Funds (optional)</td><td>Ticker, Name, Kind (Fund or Company), Stocks, Bonds, Other, US, Developed, Emerging, Large, Mid, Small, Basis. Percents from 0 to 100. Region and size describe the stock part.</td></tr>
+</tbody></table></div>
+<ul><li>Write dates as <code>2026-01-05</code>.</li>
+<li>Enter every deposit, or the VOO comparison is wrong.</li>
+<li>Enter a reinvested dividend as a Dividend row and a Buy row.</li>
+<li>Ignore Values through. It is no longer used, and every account runs to the latest price.</li></ul></article>
+<article class="box" data-k="updatePortfolioPrices installDailyPriceUpdate trigger morning split yahoo AZN"><h3>Daily price update</h3>
+<p>Run <code>installDailyPriceUpdate</code> once. It then runs <code>updatePortfolioPrices</code> between 6 and 7 each morning, which:</p>
+<ul><li>Adds each new trading day through yesterday.</li>
+<li>Adds a column for a newly bought ticker and fills blank prices on days you held it.</li>
+<li>Leaves existing prices alone.</li>
+<li>Adds new VOO dividends.</li></ul>
+<pre class="f">actual close = Yahoo close x ratio of every split after that day</pre>
+<ul><li>Yahoo sometimes restates old closes. If a fetched price is more than about 25 to 33% off the nearest price in the Sheet, it is scaled to match.</li>
+<li>A new ticker whose price is that far from your trade price is left blank and named in the log.</li></ul></article>
+<article class="box" data-k="script deploy setup version checkPortfolio"><h3>Script changes and checks</h3>
+<ul><li>Paste <code>Code.gs</code> into Extensions &gt; Apps Script. The current version is v20. From v18 your token is sent inside the request, not in the web address.</li>
+<li>Choose Deploy &gt; Manage deployments &gt; New version after a change to what the page reads or writes.</li>
+<li>Set a Script Property named <code>TOKEN</code>.</li>
+<li>Run <code>checkPortfolio</code> to log the numbers the page will show.</li></ul></article>
+</section>
+
+<section id="run" data-t="Running the site">
+<h2>Running the site</h2>
+<article class="box" data-k="cloudflare access login deploy push github hosting worker finnhub"><h3>Hosting and publishing</h3>
+<ul><li>Cloudflare Worker serves the <code>site/</code> folder and <code>/api/</code>, behind Cloudflare Access.</li>
+<li>Sign in with an allowed email and the one-time code sent to it.</li>
+<li>Push to <code>main</code> on GitHub to deploy the live site.</li>
+<li>Set the optional Worker secret <code>FINNHUB_KEY</code> for backup analyst counts.</li></ul></article>
+<article class="box" data-k="privacy storage localStorage theme dark colorful"><h3>What your browser keeps</h3>
+<div class="tw"><table><thead><tr><th>Saved item</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>pf_checks</code></td><td>The date and result of your last statement check for each account</td></tr>
+<tr><td><code>pf_typed</code></td><td>The shares and cash you typed for that check</td></tr>
+<tr><td><code>pf_undo</code></td><td>A description of the last transaction added from the page, for Undo</td></tr>
+<tr><td><code>theme</code></td><td>Default, Dark or Colorful, picked with the palette button at the top of each page</td></tr>
+<tr><td><code>wl_list</code></td><td>Your watchlist</td></tr>
+<tr><td><code>cmp_url</code>, <code>cmp_token</code></td><td>The Sheet connection in use</td></tr>
+<tr><td><code>cmp_sheets</code></td><td>Every saved Sheet: name, link and token, plus that Sheet's own checks and compare ticker</td></tr>
+<tr><td><code>pf_rules</code></td><td>Your Needs a look limits and which rules are off, when changed from the defaults</td></tr>
+<tr><td><code>pf_bench</code></td><td>The ticker you compare with, when it is not VOO</td></tr>
+</tbody></table></div>
+<p>Clearing browser data removes all of these.</p></article>
+<article class="box" data-k="license personal use sell data provider"><h3>Data limits</h3>
+<p>Yahoo data is for personal use and a few friends. Selling this would need a licensed data provider and a legal check.</p></article>
+</section>
+
+<section id="help" data-t="Fix a problem">
+<h2>Fix a problem</h2>
+<article class="box" data-k="error stale missing not working trouble"><h3>Common messages</h3>
+<div class="tw"><table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody>
+<tr><td>No ticker named X was found</td><td>Check the spelling, or search by company name.</td></tr>
+<tr><td>Dividends are unavailable</td><td>Wait a few minutes. The price chart still works.</td></tr>
+<tr><td>Price targets or ratings unavailable</td><td>Wait, then retry. Funds and indexes never have them.</td></tr>
+<tr><td>Prices in your Sheet end on a date</td><td>Shows after about 4 days without new prices. Check Triggers in Apps Script, or run <code>updatePortfolioPrices</code>.</td></tr>
+<tr><td>The token was not accepted</td><td>Match it to the <code>TOKEN</code> Script Property.</td></tr>
+<tr><td>The link returned a page, not data</td><td>Deploy the web app with access set to Anyone.</td></tr>
+<tr><td>These numbers are placeholders</td><td>Connect your Sheet under Manage on My investments. If it is connected, fix the error shown in the same box.</td></tr>
+<tr><td>Old script: Sheet edits can take 10 minutes</td><td>Paste in the current <code>Code.gs</code> and deploy a new version.</td></tr>
+<tr><td>Your Sheet runs an older script</td><td>Paste in the current <code>Code.gs</code> and deploy a new version.</td></tr>
+<tr><td>A new Sheet entry does not show</td><td>Press the round refresh button on My investments.</td></tr>
+</tbody></table></div></article>
+</section>
+
+<section id="quirks" data-t="Known gaps">
+<h2>Known gaps</h2>
+<article class="box" data-k="bug limitation estimated untested"><h3>Behaviors to know about</h3>
+<ul><li><b>My investments:</b> when a statement value is used, the figures shown at the last close can differ a little from the chart's last point, which is rebuilt from prices.</li>
+<li><b>Estimates:</b> accounts with an entry in the Estimated column list it under How this works on My investments.</li></ul></article>
+</section>
+</main></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),q=$("q");
+const sections=[...document.querySelectorAll("main section")];
+const items=sections.flatMap(s=>[...s.querySelectorAll("article")].map(a=>({a,s,html:a.innerHTML,text:(s.dataset.t+" "+a.textContent+" "+(a.dataset.k||"")).toLowerCase()})));
+sections.forEach(s=>{const l=document.createElement("a");l.href="#"+s.id;l.textContent=s.dataset.t;$("toc").appendChild(l)});
+// Mark matches in text only, so tags and links stay intact
+function mark(el,words){
+ const re=new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+ const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walk.nextNode())nodes.push(walk.currentNode);
+ nodes.forEach(n=>{const parts=n.nodeValue.split(re);if(parts.length<2)return;
+  n.replaceWith(...parts.map((p,i)=>{if(!(i%2))return p;const m=document.createElement("mark");m.textContent=p;return m}))})}
+function search(){
+ const words=q.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
+ items.forEach(x=>{x.a.innerHTML=x.html;const hit=words.every(w=>x.text.includes(w));x.a.hidden=!hit;if(hit){n++;if(words.length)mark(x.a,words)}});
+ sections.forEach(s=>{const show=items.some(x=>x.s===s&&!x.a.hidden);s.hidden=!show;$("toc").querySelector(`a[href="#${s.id}"]`).hidden=!show});
+ $("none").hidden=n>0;
+ $("count").textContent=words.length?n+(n===1?" topic matches":" topics match"):""}
+const reset=()=>{q.value="";search()};
+q.addEventListener("input",search);
+$("clear").onclick=()=>{reset();q.focus()};
+// A link to a section the search has hidden clears the search first
+document.addEventListener("click",e=>{const l=e.target.closest('a[href^="#"]');if(!l)return;const t=$(l.getAttribute("href").slice(1));if(t&&t.hidden){reset()}});
+addEventListener("keydown",e=>{
+ if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}
+ else if(e.key==="Escape"&&document.activeElement===q)reset()});
+if(q.value)search();
+})();
+</script></body></html>

@@ -1,0 +1,7 @@
+data/
+*.csv
+*.xlsx
+*.pdf
+*.qfx
+.env
+.DS_Store

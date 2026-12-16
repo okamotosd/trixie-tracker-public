@@ -1,0 +1,77 @@
+/* Shared header, then themes. Each page holds its own default look; themes here only hold what differs. */
+/* The header stays on screen while scrolling. ::before paints its background edge to edge. */
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;position:sticky;top:0;z-index:15;padding:10px 0;margin:-10px 0 0}
+.top::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--pagew,100%) / 2);width:var(--pagew,100%);z-index:-1;background:var(--bg)}
+html{scroll-padding-top:var(--toph,0px)}
+.top b{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.top nav{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px;box-shadow:0 1px 2px rgba(20,30,70,.06)}
+.top nav a{font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;padding:6px 14px;border-radius:999px;white-space:nowrap;text-align:center}
+.top nav a:hover{color:var(--ink)}
+.top nav a[aria-current=page]{background:var(--a);color:#fff}
+.acts{display:flex;gap:8px;margin-left:auto}
+.ibtn{width:38px;height:38px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(20,30,70,.12);cursor:pointer}
+.ibtn[hidden]{display:none}
+.ibtn:disabled{cursor:default}
+.ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ibtn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ibtn.spin svg{animation:none;opacity:.4}}
+.ibtn:focus-visible,.top nav a:focus-visible,.tmenu button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.themer{position:relative}
+.tmenu{position:absolute;right:0;top:44px;z-index:20;display:flex;flex-direction:column;min-width:140px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 28px rgba(20,30,70,.18)}
+.tmenu[hidden]{display:none}
+.tmenu button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:none;border:0;border-radius:9px;padding:8px 10px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:14px}
+.tmenu button[aria-pressed=true]{font-weight:700}
+.tmenu button[aria-pressed=true]::after{content:"\2713"}
+.subline{font-size:12px;color:var(--mute);margin:0 2px 12px}
+/* Phones: one row. The name is dropped to make room (still read out by screen readers). */
+@media(max-width:640px){.top{gap:8px}.top b,:root[data-theme] .top b{font-size:0}.top nav{flex:1;min-width:0}.top nav a{flex:1 0 auto;padding:7px 6px}}
+/* Too narrow for one row */
+@media(max-width:370px){.top b,:root[data-theme] .top b{font-size:17px}.top nav{order:3;flex:none;width:100%}.top nav a{flex:1}}
+
+/* Dark */
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1220;--panel:#1a1e30;--ink:#e9ebf5;--mute:#9aa3bb;--line:#2d334a;--voo:#d5daf5;--in:#8c96b0;--good:#4fd17f;--goodbg:#143322;--bad:#ff8066;--badbg:#3d1d1a;--soft:#252a41;--sel:#2e3560;--link:#9a9cff}
+[data-theme=dark] :is(.box,.stat,.tab){box-shadow:none}
+[data-theme=dark] :is(.fld input,.fld select,.srch input,.note,.tnums div,.btn.alt,.chip,.seg,.links a,.split){background:var(--soft)}
+[data-theme=dark] :is(.fld input,.fld select,.srch input):focus{background:var(--soft)}
+[data-theme=dark] .seg button[aria-pressed=true]{background:#3a4166;color:var(--ink)}
+[data-theme=dark] .chip[aria-pressed=true]{background:var(--a);color:#fff}
+[data-theme=dark] .bar{background:var(--line)}
+[data-theme=dark] :is(.bar i,.tbar i){border-color:var(--panel)}
+[data-theme=dark] .tbar{background:linear-gradient(90deg,var(--badbg),var(--goodbg))}
+[data-theme=dark] .bench :is(input,select){background:var(--soft)}
+[data-theme=dark] .banner:not(.err){background:var(--sel);color:var(--ink)}
+[data-theme=dark] .sug{background:var(--soft)}
+[data-theme=dark] :is(.mk:hover){background:var(--soft)}
+[data-theme=dark] :is(.mk[aria-pressed=true],.sug li:hover,.sug li[aria-selected=true]){background:var(--sel)}
+[data-theme=dark] .wbar .btn.alt{background:var(--panel)}
+[data-theme=dark] :is(.mk .ml,.more,.lnk,.news a:hover,.help>summary){color:var(--link)}
+
+/* Colorful */
+[data-theme=colorful] .top nav a[aria-current=page]{background:linear-gradient(90deg,#6a3df0,#c2298a)}
+:root[data-theme=colorful]{--bg:#f4edff;--ink:#231a47;--mute:#6d6690;--line:#e9e2fa;--voo:#3a2a7a;--soft:#f3efff}
+[data-theme=colorful] body{background:linear-gradient(160deg,#ffe3ee 0%,#ece4ff 40%,#ddf1ff 70%,#ddf8ea 100%) fixed var(--bg)}
+[data-theme=colorful] :is(.top::before,.find){background:linear-gradient(160deg,#ffe3ee 0%,#ece4ff 40%,#ddf1ff 70%,#ddf8ea 100%) fixed var(--bg)}
+[data-theme=colorful] .box{box-shadow:0 10px 28px rgba(92,60,170,.12)}
+[data-theme=colorful] .top b{font-size:19px;background:linear-gradient(90deg,#d6246e,#6a3df0,#0b7fc2);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=colorful] .hero{background:linear-gradient(120deg,#6a3df0,#c2298a 60%,#d9481c);color:#fff}
+[data-theme=colorful] .hero :is(.h2,.h2 b,.facts,.facts b,.pos,.neg,.more,.rs,.about){color:#fff}
+[data-theme=colorful] .hero :is(.cs,.bench .bl,.vs small){color:#fff}
+[data-theme=colorful] .hero .bench :is(select,input,.btn.alt){background:#fff;color:#231a47}
+[data-theme=colorful] .hero .pill{background:#fff}
+[data-theme=colorful] .hero .pill.pos{color:var(--good)}
+[data-theme=colorful] .hero .pill.neg{color:var(--bad)}
+[data-theme=colorful] .hero .pill.even{color:var(--mute)}
+[data-theme=colorful] .btn:not(.alt){background:linear-gradient(90deg,#6a3df0,#c2298a)}
+[data-theme=colorful] :is(.seg,.chip,.links a,.btn.alt,.fld input,.fld select,.srch input,.note,.tnums div){background:var(--soft)}
+[data-theme=colorful] :is(.fld input,.fld select,.srch input):focus{background:#fff}
+[data-theme=colorful] :is(.seg button[aria-pressed=true],.chip[aria-pressed=true]){background:#6a3df0;color:#fff}
+[data-theme=colorful] .wbar .btn.alt{background:#fff}
+[data-theme=colorful] :is(.stat,.strip .mk):nth-child(5n+1){background:#ffe8f1}
+[data-theme=colorful] :is(.stat,.strip .mk):nth-child(5n+2){background:#efe9ff}
+[data-theme=colorful] :is(.stat,.strip .mk):nth-child(5n+3){background:#e2f2ff}
+[data-theme=colorful] :is(.stat,.strip .mk):nth-child(5n+4){background:#e3f8ec}
+[data-theme=colorful] :is(.stat,.strip .mk):nth-child(5n){background:#fff1dc}
+[data-theme=colorful] .strip .mk[aria-pressed=true]{box-shadow:inset 0 0 0 2px #6a3df0}
+[data-theme=colorful] .tab{border-top:5px solid var(--c)}
+[data-theme=colorful] .tab[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,#fff)}
