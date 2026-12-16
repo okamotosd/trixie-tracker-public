@@ -23,6 +23,7 @@ export default {
     if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
     const action = url.pathname.slice(5);
     const p = url.searchParams;
+    if (action === 'history') return fullHistory(request, url, p.get('symbol'), ctx);
     const secs = { quotes: 60, ranges: 900, prices: 3600, dividends: 21600, analyst: 21600, sentiment: 21600, search: 86400, about: 86400, news: 900, stats: 3600, flow: 900, fees: 86400, whatif: 86400 }[action];
     if (!secs) return json({ error: 'unknown action' }, 404);
 
@@ -89,6 +90,23 @@ function dates(start, end) {
 }
 
 // Old Google Finance index names still work. No exchange prefix, and BRK.B is BRK-B.
+// Every daily bar Yahoo has, for the past record of the monthly trend check. Passed straight through
+// without reading it, because parsing decades of prices is more CPU than the free plan allows.
+async function fullHistory(request, url, symbol, ctx) {
+  const sym = String(symbol || '').trim().toUpperCase();
+  if (!OK_SYM.test(sym)) return json({ error: 'bad symbol' });
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(url.origin + url.pathname + '?symbol=' + encodeURIComponent(sym));
+  const hit = cache && await cache.match(key);
+  if (hit) return hit;
+  const res = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yahooSymbol(sym)) +
+    '?period1=-2208988800&period2=' + Math.floor(Date.now() / 1000) + '&interval=1d', { headers: { 'User-Agent': UA } });
+  if (res.status !== 200) return json({ error: 'No price history for ' + sym + '. The price source answered ' + res.status + '.' });
+  const out = new Response(res.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+  if (cache && ctx) ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
 function yahooSymbol(sym) {
   const idx = { 'INDEXSP:.INX': '^GSPC', 'INDEXDJX:.DJI': '^DJI', 'INDEXNASDAQ:.IXIC': '^IXIC',
     'INDEXNASDAQ:NDX': '^NDX', 'INDEXRUSSELL:RUT': '^RUT' };

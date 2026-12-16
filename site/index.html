@@ -31,7 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter","SF Pr
 .msg{font-size:13px;margin:10px 0 0;min-height:19px;color:var(--mute)}
 #r_f .msg:empty{display:none}#r_out{display:flex;flex-direction:column}
 .rcol{display:contents}
-#r_tbox{order:1}#r_out #r_stats{order:0}#r_mood{order:3}#r_ret{order:4}#r_rbox{order:5}#r_lows{order:6}#r_past{order:7}#r_out.ix #r_rbox{order:8}#r_news{order:9}#r_cmpw{order:10}
+#r_tbox{order:1}#r_out #r_stats{order:0}#r_mood{order:3}#r_ret{order:4}#r_rbox{order:5}#r_lows{order:6}#r_past{order:7}#r_trend{order:7}#r_out.ix #r_rbox{order:8}#r_news{order:9}#r_cmpw{order:10}
 /* Wide: two columns that each stack on their own, so a short card leaves no hole. */
 @media(min-width:1100px){#r_out:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}#r_out>*{min-width:0}#r_out .rcol{display:flex;flex-direction:column;min-width:0}#r_news,#r_cmpw{grid-column:1/-1}}
 .msg.err{color:var(--bad);font-weight:600}
@@ -149,6 +149,7 @@ th:first-child,td:first-child{text-align:left;font-weight:600}
 <div class="chart box" id="r_lows"><h2 class="ct">Lows and highs</h2><details class="help"><summary>About these numbers</summary><p class="cs" id="r_cs"></p></details>
  <div class="tw"><table><thead><tr><th>Period</th><th>Low</th><th class="wide" style="text-align:center">Where the price sits</th><th>High</th><th>Below high</th></tr></thead><tbody id="r_rows"></tbody></table></div></div>
 <div class="chart box" id="r_past"><h2 class="ct">Past year</h2><p class="cs" id="r_cs2"></p><div class="leg" id="r_leg"></div><div class="cwrap"><canvas id="r_ch" role="img" aria-label="Line chart of the past year with 50-day and 200-day averages and the year high and low"></canvas></div><div id="r_flow" hidden><h3 class="ct" id="r_fh" style="font-size:14px;margin-top:16px"></h3><p class="cs" id="r_fcs"></p><div class="cwrap" style="height:150px"><canvas id="r_fch" role="img" aria-label="Line chart of money flow over the past year with lines at 70 and 30"></canvas></div></div></div>
+<div class="chart box" id="r_trend" hidden><h2 class="ct">Monthly trend check</h2><p class="cs">At each month end: is the close above the average of the last 10 month-end closes? A rule of thumb, not advice or a forecast.</p><p class="rs" id="r_tnow"></p><p class="cs" id="r_tsub"></p><button type="button" class="more" id="r_recb">How the rule did in the past</button><div id="r_rec"></div></div>
 </div>
 <div class="rcol">
 <div class="chart box" id="r_stats" hidden><h2 class="ct">Key stats</h2><p class="cs" id="r_kcs"></p><div class="kgrid" id="r_kg"></div><button type="button" class="more" id="r_kbtn" aria-expanded="false" hidden>More stats</button><div class="kgrid" id="r_kmore" hidden></div></div>
@@ -257,6 +258,109 @@ let rng="1y",view="pct",chart,cur=null,busy=false;
 const cache=new Map(),divCache=new Map();
 const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const dfmt=s=>MON[+s.slice(5,7)-1]+" "+(+s.slice(8))+", "+s.slice(0,4);
+// ---------- monthly trend check
+// trend math: tested by tests/trend.test.mjs
+// The last close of each finished month. today is yyyy-mm-dd; its month is not finished.
+function monthEnds(dates,close,today){
+ const month=d=>d.slice(0,7);
+ return dates.reduce((out,d,i)=>{if(month(d)<month(today)&&(i+1===dates.length||month(dates[i+1])!==month(d)))out.push([d,close[i]]);return out},[])}
+// Average of the 10 month-end closes ending at i
+const tenAvg=(ends,i)=>{let s=0;for(let k=i-9;k<=i;k++)s+=ends[k][1];return s/10};
+// Is the last month-end close above that average, and since when. older: the run reaches back past the data.
+function trendCheck(dates,close,today){
+ const ends=monthEnds(dates,close,today),last=ends.length-1;
+ if(last<9)return null;
+ const above=i=>ends[i][1]>tenAvg(ends,i),now=above(last);
+ let i=last;while(i>9&&above(i-1)===now)i--;
+ const avg=tenAvg(ends,last);
+ return{above:now,month:ends[last][0],since:ends[i][0],older:i===9,gap:ends[last][1]/avg-1,latest:close[close.length-1]/avg-1}}
+// The rule in the past: hold while above, earn the Treasury bill rate while below. price gives the signal,
+// total the returns (dividends included), bill the yearly rate in percent. Each is {dates,values}.
+// A month-end reading is acted on at the next day's close, so it never uses a price it could not have had.
+function trendBack(price,total,bill,today){
+ const ends=monthEnds(price.dates,price.values,today),month=d=>d.slice(0,7);
+ if(ends.length<10)return null;
+ let e=9,state=null,b=0,rate=0;
+ const signal=[],rates=[];
+ total.dates.forEach(d=>{
+  while(e<ends.length&&ends[e][0]<=d){state=ends[e][1]>tenAvg(ends,e);e++}
+  while(b<bill.dates.length&&bill.dates[b]<=d)rate=bill.values[b++]/100;
+  signal.push(state);rates.push(rate)});
+ const first=signal.findIndex(x=>x!==null)+1;
+ if(!first||total.dates.length-first<250)return null;
+ const ds=total.dates.slice(first),v=total.values,hold=[1],rule=[1],moves=[];
+ let held=signal[first-1];
+ for(let i=first+1;i<total.dates.length;i++){
+  const want=signal[i-2],change=v[i]/v[i-1];
+  if(want!==held){moves.push({in:want,price:v[i-1]});held=want}
+  hold.push(hold[hold.length-1]*change);
+  rule.push(rule[rule.length-1]*(held?change:1+rates[i-1]*(Date.parse(total.dates[i])-Date.parse(total.dates[i-1]))/31536e6))}
+ const worst=c=>{let peak=0,w=0;c.forEach(x=>{peak=Math.max(peak,x);w=Math.min(w,x/peak-1)});return w};
+ const outs=moves.map((m,i)=>[m,moves[i+1]]).filter(([a,z])=>!a.in&&z&&z.in);
+ const starts=[];ds.forEach((d,i)=>{if(!i||month(ds[i-1])!==month(d))starts.push(i)});
+ const mid=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length>>1;return s.length%2?s[n]:(s[n-1]+s[n])/2};
+ const stretches=[5,10].map(years=>{
+  const h=[],r=[];let ahead=0,j=0;
+  for(const a of starts){
+   const end=(+ds[a].slice(0,4)+years)+ds[a].slice(4);
+   if(end>ds[ds.length-1])break;
+   while(j+1<ds.length&&ds[j+1]<=end)j++;
+   const x=hold[j]/hold[a],y=rule[j]/rule[a];h.push(x);r.push(y);if(y>x)ahead++}
+  return h.length<12?null:{years,hold:[mid(h),Math.min(...h)],rule:[mid(r),Math.min(...r)],ahead:ahead/h.length}}).filter(Boolean);
+ const span=(Date.parse(ds[ds.length-1])-Date.parse(ds[0]))/31557600000;
+ return{from:ds[0],to:ds[ds.length-1],span,end:[hold[hold.length-1],rule[rule.length-1]],drop:[worst(hold),worst(rule)],
+  perYear:moves.length/span,trips:outs.length,higher:outs.filter(([a,z])=>z.price>a.price).length,stretches}}
+// end trend math
+// The VIX and the 10-year yield are not prices to hold, so they get no reading
+const NO_TREND=["^VIX","^TNX"];
+// Indexes are tested with dividends: the S&P 500 has a total return index, the rest use a fund that tracks them
+const TREND_PAIR={"^GSPC":["^GSPC","^SP500TR"],"^DJI":["DIA","DIA"],"^IXIC":["ONEQ","ONEQ"],"^NDX":["QQQ","QQQ"],"^RUT":["IWM","IWM"]};
+const nyToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());
+const trendMonth=d=>MON[+d.slice(5,7)-1]+" "+d.slice(0,4);
+const trendWord=t=>`${t.above?"Above":"Below"} trend since ${trendMonth(t.since)}${t.older?" or earlier":""}`;
+const gapWord=g=>`${Math.abs(g)<.0005?"less than 0.1":Math.abs(g*100).toFixed(1)}% ${g>=0?"above":"below"}`;
+const trendClose=t=>Math.abs(t.gap)<.005?" Within 0.5% of the line, so close to a toss-up.":"";
+let trendSym="",trendRun=0;
+async function loadTrend(sym,mine){
+ const box=$("r_trend");box.hidden=true;$("r_rec").innerHTML="";$("r_recb").hidden=false;$("r_recb").disabled=false;trendRun++;
+ if(NO_TREND.includes(sym))return;
+ const end=FULL();let j;
+ try{j=await api("prices",{symbols:sym,start:addDays(end,-1826-320),end})}catch(e){return}
+ const x=j.series&&j.series[sym];
+ if(mine!==rRun||!x||x.error)return;
+ const t=trendCheck(x.dates,x.close,nyToday());
+ box.hidden=false;trendSym=sym;
+ $("r_tnow").innerHTML=t?`<b class="${t.above?"pos":"neg"}">${trendWord(t)}</b>`:"Not enough history yet. It takes 10 finished months.";
+ $("r_tsub").textContent=t?`At the end of ${trendMonth(t.month)} it closed ${gapWord(t.gap)} the average. The latest price is ${gapWord(t.latest)} it.${trendClose(t)} Next reading at the end of this month.`:"";
+ $("r_recb").hidden=!t}
+// Yahoo's full history as {dates,values} lists: close (splits adjusted) and total (dividends added)
+async function fullSeries(sym){
+ const j=await api("history",{symbol:sym}),r=j.chart&&j.chart.result&&j.chart.result[0];
+ if(!r||!r.timestamp)throw new Error(j.error||"No price history for "+sym+".");
+ const q=r.indicators.quote[0].close,adj=r.indicators.adjclose?r.indicators.adjclose[0].adjclose:q,today=nyToday(),off=r.meta.gmtoffset||0;
+ const close={dates:[],values:[]},total={dates:[],values:[]};
+ r.timestamp.forEach((t,i)=>{const d=new Date((t+off)*1000).toISOString().slice(0,10);
+  if(d>=today)return;
+  if(q[i]>0){close.dates.push(d);close.values.push(q[i])}
+  if(adj[i]>0){total.dates.push(d);total.values.push(adj[i])}});
+ return{close,total}}
+async function showRecord(){
+ const sym=trendSym,run=++trendRun,box=$("r_rec"),[ps,ts]=TREND_PAIR[sym]||[sym,sym];
+ $("r_recb").disabled=true;box.innerHTML='<p class="note">Working it out from the full price history...</p>';
+ let b;
+ try{const[p,t,bill]=await Promise.all([fullSeries(ps),ts===ps?null:fullSeries(ts),fullSeries("^IRX")]);
+  b=trendBack(p.close,(t||p).total,bill.close,nyToday())}
+ catch(e){if(run===trendRun){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;$("r_recb").disabled=false}return}
+ if(run!==trendRun)return;
+ $("r_recb").hidden=true;
+ if(!b){box.innerHTML='<p class="note">Not enough history to test the rule.</p>';return}
+ const money=v=>usd(v*10000),p100=v=>Math.round(v*100)+"%";
+ const rows=[["$10,000 became",money(b.end[0]),money(b.end[1])],["Worst drop",p100(b.drop[0]),p100(b.drop[1])],
+  ...b.stretches.flatMap(x=>[[`${x.years} years, typical`,money(x.hold[0]),money(x.rule[0])],[`${x.years} years, worst`,money(x.hold[1]),money(x.rule[1])]])];
+ box.innerHTML=(b.span<15?`<p class="rs"><b>Short history (${Math.floor(b.span)} years), so this says little about the next 5 or 10.</b></p>`:"")+
+  `<div class="tw"><table><thead><tr><th>${trendMonth(b.from)} to ${trendMonth(b.to)}</th><th>Just holding</th><th>Following the rule</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>`+
+  `<p class="cs">${b.stretches.map(x=>`The rule ended ahead in ${p100(x.ahead)} of ${x.years}-year stretches.`).join(" ")} It changed about ${b.perYear.toFixed(1)} times a year. ${b.higher} of ${b.trips} times out ended with buying back higher.</p>`+
+  `<p class="cs">${TREND_PAIR[sym]&&ps!==sym?`Tested on ${ps}, a fund that tracks it. `:""}Dividends included. Money out of the market earns the Treasury bill rate. Taxes and trading costs are not counted, and the stretches overlap. Past results do not predict the future.</p>`}
 // ---------- data
 const FULL=()=>{const t=new Date();return t.toISOString().slice(0,10)};
 async function liveSeries(syms){
@@ -730,6 +834,7 @@ async function research(){
   $("r_tgt").closest(".chart").hidden=!!ixr;$("r_out").classList.toggle("ix",!!ixr);
   $("r_flow").hidden=true;
   if(!ixr)loadFlow(sym,"",mine);else if(ixr[2])loadFlow(ixr[2],ixr[4].replace(/^The /,"the "),mine);
+  loadTrend(sym,mine);
   loadNews(sym,ixr?ixr[4].replace(/^The /,"the "):sym,mine);$("r_ret").hidden=$("r_mood").hidden=true;
   if(!ixr)loadStats(sym,d,mine);
   else{$("r_stats").hidden=true;if(ixr[2])loadMood(d,mine,loadIndexReturns(ixr[2],ixr[4].replace(/^The /,"the "),mine),ixr[2])}if(ixr)showIndexAbout(ixr[0]);else loadAbout(sym,mine);
@@ -806,6 +911,7 @@ async function loadSentiment(){
  if(j.months)showSentiment(j);else if(!csChart)$("m_cs").innerHTML=`<p class="note">Consumer sentiment did not load. ${esc(j.error||"")}</p>`}
 loadSentiment();
 $("r_f").onsubmit=async e=>{e.preventDefault();await resolveSym($("r_t"));const s=$("r_t").value.trim().toUpperCase();rIx=INDEXES.some(i=>i[0]===s)?s:"";research()};
+$("r_recb").onclick=showRecord;
 suggest($("r_t"),()=>$("r_f").requestSubmit());
 suggest($("ta"),()=>{if($("mode").value==="other"&&!$("tb").value.trim())$("tb").focus();else $("f").requestSubmit()});
 suggest($("tb"),()=>{if($("ta").value.trim())$("f").requestSubmit()});
@@ -884,6 +990,9 @@ async function wlCard(el){
  const d=q&&q.currency==="USD"&&q.type!=="INDEX"?"$":"",r_=RANGES.find(v=>v[0]===wlRange);
  el.querySelector(".cwrap").hidden=false;
  say.textContent=`${r>=0?"Up":"Down"} ${Math.abs(r*100).toFixed(1)}% ${x.dates[0]>sd?"since "+dfmt(x.dates[0]):wlRange==="ytd"?r_[3]:"over "+r_[3]}. ${avgText(close,m50,m200)}${has(x.mfi)?` Money flow ${mfiText(x.mfi)}.`:""}`;
+ const t=NO_TREND.includes(s)?null:trendCheck(x.dates,x.close,nyToday()),tl=el.querySelector(".wtrend");
+ tl.hidden=!t;
+ if(t)tl.innerHTML=`Monthly trend: <b class="${t.above?"pos":"neg"}">${trendWord(t).replace("Above trend","above").replace("Below trend","below")}</b>. ${trendMonth(t.month)} closed ${gapWord(t.gap)} its 10-month average.${trendClose(t)}`;
  wlFlow(el,s,dates[0],mine);
  if(wlCharts.has(s))wlCharts.get(s).destroy();
  wlCharts.set(s,new Chart(el.querySelector("canvas"),{type:"line",data:{labels:dates,datasets:[{label:"Price",data:close,borderColor:"#4a4af0",borderWidth:2,pointRadius:0},...avgSets(m50,m200)]},
@@ -899,7 +1008,7 @@ async function wlFlow(el,s,from,run){
 function wlCards(){
  if(wlObs)wlObs.disconnect();
  wlCharts.forEach(c=>c.destroy());wlCharts.clear();wlFlows.forEach(c=>c.destroy());wlFlows.clear();
- $("w_cards").innerHTML=wl.map(s=>`<div class="chart box" data-s="${esc(s)}"><h2 class="ct">${esc(wlName(s))}</h2><p class="cs">Loading...</p><div class="cwrap"><canvas role="img" aria-label="${esc(wlName(s))} price with 50-day and 200-day average lines"></canvas></div><div class="wflow" hidden><p class="cs" style="min-height:0;margin-top:12px">Money flow</p><div class="cwrap flw"><canvas role="img" aria-label="${esc(wlName(s))} money flow with lines at 70 and 30"></canvas></div></div></div>`).join("");
+ $("w_cards").innerHTML=wl.map(s=>`<div class="chart box" data-s="${esc(s)}"><h2 class="ct">${esc(wlName(s))}</h2><p class="cs">Loading...</p><p class="cs wtrend" hidden></p><div class="cwrap"><canvas role="img" aria-label="${esc(wlName(s))} price with 50-day and 200-day average lines"></canvas></div><div class="wflow" hidden><p class="cs" style="min-height:0;margin-top:12px">Money flow</p><div class="cwrap flw"><canvas role="img" aria-label="${esc(wlName(s))} money flow with lines at 70 and 30"></canvas></div></div></div>`).join("");
  wlObs=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){wlObs.unobserve(e.target);wlCard(e.target)}}),{rootMargin:"200px"});
  [...$("w_cards").children].forEach(el=>wlObs.observe(el))}
 // ----- all on one chart, as % change from the start of the range

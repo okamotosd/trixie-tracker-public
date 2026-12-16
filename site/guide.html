@@ -152,6 +152,16 @@ below high           = price / high - 1</pre>
 200-day average  = sum of the last 200 closes / 200
 "X% above/below" = latest close / average - 1</pre>
 <p>Fewer closes than the average needs means the line stays empty and the text says there is not enough history. The Watchlist uses the same math.</p></article>
+<article class="box" data-k="monthly trend check 10-month average timing signal rule above below past record backtest"><h3>Monthly trend check</h3>
+<p>On Research, under Past year, and on each Watchlist card. It reads once a month: is the last month-end close above the average of the last 10 month-end closes?</p>
+<pre class="f">average = sum of the last 10 month-end closes / 10
+above trend = last month-end close &gt; average</pre>
+<ul><li>"Since" is the first month of the current run. "Or earlier" means the run is longer than the prices loaded.</li>
+<li>Within 0.5% of the average is close to a toss-up.</li>
+<li>Uses closing prices with splits adjusted. The VIX and 10-year yield get no reading.</li>
+<li><b>How the rule did in the past</b> (Research): $10,000 held the whole time, against holding only while above and earning the Treasury bill rate while below. Each reading is acted on at the next day's close. Dividends are included; taxes and trading costs are not.</li>
+<li>Indexes are tested with dividends: the S&amp;P 500 with its total return index, others with DIA, ONEQ, QQQ or IWM.</li>
+<li>It is a rule of thumb, not advice or a forecast. Past results do not predict the future.</li></ul></article>
 <article class="box" data-k="rating strong buy hold sell score yahoo finnhub upgrade downgrade tipranks morningstar"><h3>Analyst rating</h3>
 <p><b>Yahoo (normal):</b> shows Yahoo's own score from 1 (strong buy) to 5 (strong sell), its one-word rating and the number of analysts. The bar and monthly table count analysts by rating, so they can lean a little differently from the score.</p>
 <p><b>Finnhub (backup, only if a key is set):</b> the scale flips, so higher is better.</p>
