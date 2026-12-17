@@ -22,6 +22,11 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
     const action = url.pathname.slice(5);
+    // Time this version of the site was deployed, for the page footer. Not cached, so it is never stale.
+    if (action === 'version') {
+      const t = env.CF_VERSION_METADATA && env.CF_VERSION_METADATA.timestamp;
+      return json(t && !isNaN(Date.parse(t)) ? { deployed: new Date(t).toISOString() } : { error: 'no deploy time' });
+    }
     const p = url.searchParams;
     if (action === 'history') return fullHistory(request, url, p.get('symbol'), ctx);
     const secs = { quotes: 60, ranges: 900, prices: 3600, dividends: 21600, analyst: 21600, sentiment: 21600, search: 86400, about: 86400, news: 900, stats: 3600, flow: 900, fees: 86400, whatif: 86400 }[action];

@@ -38,3 +38,18 @@ document.addEventListener("DOMContentLoaded",()=>{
 // Follow a change made in another tab
 addEventListener("storage",e=>{if(e.key!=="theme")return;apply(e.newValue);mark();redraw()});
 })();
+// Release number. Keep it equal to the VERSION file (tests/version.test.mjs checks).
+const VERSION="1.0.0";
+// Footer line with the time of the last deploy, in Pacific time. Stays out of sight if the time is not available.
+// stamp() is kept apart so tests/footer.test.mjs can run it.
+function stamp(iso){const d=new Date(iso);if(isNaN(d))return "";
+ return "Site updated "+new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(d).replace(",  "," ").replace(/, (\d{1,2}:)/," at $1")}
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()=>{
+ const f=document.createElement("footer");f.className="sitefoot";
+ const cur=/guide\.html$/.test(location.pathname);
+ const c=document.createElement("p");c.textContent="\u00a9 "+new Date().getFullYear()+" Trixie Tracker \u00b7 v"+VERSION;
+ f.innerHTML='<a href="guide.html"'+(cur?' aria-current="page"':'')+'>Guide</a>';f.appendChild(c);
+ (document.querySelector(".wrap")||document.body).appendChild(f);
+ // The copyright and version line stays last, so the update time goes above it
+ fetch("/api/version").then(r=>r.json()).then(j=>{const t=j&&j.deployed?stamp(j.deployed):"";if(!t)return;
+  const p=document.createElement("p");p.textContent=t;f.insertBefore(p,c)}).catch(()=>{})});
