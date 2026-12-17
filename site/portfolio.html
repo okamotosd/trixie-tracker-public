@@ -341,16 +341,18 @@ function demoData(){
  // 500 weekdays ending yesterday, so the chart runs up to now
  const dates=[];const d=new Date(nyDate(Date.now()-864e5)+"T00:00:00Z");
  while(dates.length<500){const w=d.getUTCDay();if(w>0&&w<6)dates.unshift(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()-1)}
- const spx=[100];for(let i=1;i<dates.length;i++)spx.push(spx[i-1]*(1+0.0004+(rnd()-.5)*0.022));
+ // A made-up market with a slide and a recovery, so the lines go up and down like real ones
+ const trend=i=>i<120?.0012:i<200?-.0022:i<260?.002:i<380?.0008:i<440?-.0015:.0012;
+ const spx=[100];for(let i=1;i<dates.length;i++)spx.push(spx[i-1]*(1+trend(i)+(rnd()-.5)*0.022));
  const mk=(name,color,start,dep,edge,note)=>{const ds=dates.slice(start),you=[],voo=[],inn=[];let sh=0,mine=0,put=0;
-  ds.forEach((dt,j)=>{const i=start+j,p=spx[i];const add=dep[j]||0;sh+=add/p;put+=add;mine=mine*(j?spx[i]/spx[i-1]*(1+edge+(rnd()-.5)*0.004):1)+add;
+  ds.forEach((dt,j)=>{const i=start+j,p=spx[i];const add=dep[j]||0;sh+=add/p;put+=add;mine=mine*(j?spx[i]/spx[i-1]*(1+edge+(rnd()-.5)*0.008):1)+add;
    you.push(Math.round(mine*100)/100);voo.push(Math.round(sh*p*100)/100);inn.push(put)});
   const n=ds.length-1;return{name,color,where:"Demo",note,dates:ds,series_you:you,series_voo:voo,series_in:inn,asof:ds[n],net:put,value:you[n],gain:you[n]-put,
    xirr:null,voo:voo[n],diff:you[n]-voo[n],vxirr:null}};
  const A=mk("401(k)","#35a853",0,{0:100000,60:20000,300:15000},0.0001,"");
  const B=mk("Roth IRA","#9b6cf0",180,{0:50000,10:10000},-0.00005,"");
  const C=mk("Brokerage","#f2806a",180,{0:50000,10:10000},-0.0002,"");
- const D=mk("529 Plan","#4a4af0",40,{0:500},0.0006,"");
+ const D=mk("529 Plan","#4a4af0",40,{0:15000,120:2000,240:2000,360:2000},0.0006,"");
  const acc={A,B,C,D},order=["A","B","C","D"];
  const t=order.reduce((s,k)=>{const a=acc[k];s.net+=a.net;s.value+=a.value;s.voo+=a.voo;return s},{net:0,value:0,voo:0});
  t.gain=t.value-t.net;t.diff=t.value-t.voo;
@@ -757,12 +759,13 @@ async function loadVooCloses(D){
  try{const j=await(await fetch(`/api/prices?symbols=VOO&start=${start}&end=${nyDate(Date.now())}`)).json();
   if(j.series&&j.series.VOO&&j.series.VOO.dates)VOOC={start,series:j.series.VOO}}catch(e){}
 }
+// Selected accounts added together, one day. Used by the Combined chart and the line under it.
+const fsum=(key,i)=>sel.reduce((t,k)=>t+FU[k][key][i],0);
 // The line under the chart. On All it uses the same live totals as the top card, so the two match.
 // Other ranges start from a past close, so they stay at the last close.
 function paintRs(){
  const n=ALL.length,s0=startIdx(),days=Math.round((new Date(ALL[n-1])-new Date(ALL[s0]))/864e5),shortFmt=days<=100;
  const lab=s=>shortFmt?MON[+s.slice(5,7)-1]+" "+(+s.slice(8)):NARROW?MON[+s.slice(5,7)-1]+" '"+s.slice(2,4):MON[+s.slice(5,7)-1]+" "+s.slice(0,4);
- const fsum=(key,i)=>sel.reduce((t,k)=>t+FU[k][key][i],0);
  const gY=i=>fsum("series_you",i)-fsum("series_in",i),gV=i=>fsum("series_voo",i)-fsum("series_in",i);
  let gainY=gY(n-1)-gY(s0),gainV=gV(n-1)-gV(s0);const baseY=fsum("series_you",s0),baseV=fsum("series_voo",s0);
  // Live gain since the start: value now minus money put in, for you and for the same money in the compared ticker
