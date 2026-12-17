@@ -148,7 +148,7 @@ body.simple .vs small{white-space:normal}
 .swrow input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
 .swrow input:checked{background:var(--a);opacity:1}.swrow input:checked::after{left:19px}
 .swrow input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-</style><link rel="stylesheet" href="theme.css"><script src="demo.js"></script><script src="theme.js"></script><style>#conn,#addacct,#add,#chk,#bform,[data-pane=manage]{display:none}</style></head><body><div class="wrap">
+</style><link rel="stylesheet" href="theme.css"><script src="demo.js"></script><script src="theme.js"></script><style>#conn,#addacct,#add,#chk,#bform{display:none}</style></head><body><div class="wrap">
 <header class="top"><b><img src="logo.svg" alt="" width="34" height="34">Trixie Tracker</b><nav aria-label="Pages"><a href="./" aria-current="page">My investments</a></nav><div class="acts"><button class="ibtn" id="refresh" type="button" aria-label="Refresh" title="Refresh" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button></div></header>
 <div class="sheetbar" id="sheetbar" hidden><label for="sheetsel">Sheet</label><select id="sheetsel"></select></div>
 <p class="subline"><span id="sub"></span> <span id="upd" role="status"></span></p>
@@ -221,6 +221,7 @@ body.simple .vs small{white-space:normal}
 </div>
 </div>
 <div id="p_manage" hidden>
+<p class="cs">Demo: connecting a Sheet, adding accounts and transactions, and statement checks are turned off. The settings below work and stay in this browser.</p>
 <details class="box add" id="addacct" hidden><summary>Add an account</summary>
  <form id="acctf" novalidate>
  <div class="row">
