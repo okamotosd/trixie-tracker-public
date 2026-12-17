@@ -702,8 +702,8 @@ function paintTop(){
  $("vs").innerHTML=`You are ${usd(Math.abs(diff))} ${word(diff)} ${esc(BENCH)}<span class="pill ${cls(diff)}">${Math.abs(diff/voo*100).toFixed(1)}%</span><small>${l?"live":"at the last close"}${from?", since "+longDate(T.from):o&&o.since?", since "+longDate(o.since):""}</small>`;
  // Simple view says up or down on your own money, in the place of the comparison
  if(SIMPLE){const up=value-put,since=from?", since "+longDate(T.from):o&&o.since?", since "+longDate(o.since):"";
-  $("vs").innerHTML=`${up>=0?"Up":"Down"} ${usd(Math.abs(up))} overall${put>0?`<span class="pill ${cls(up)}">${Math.abs(up/put*100).toFixed(1)}%</span>`:""}<small>on ${usd(put)} ${o||from?"starting value and added":"you put in"}${since}</small>`}
- $("facts").innerHTML=`<div><b>${usd(voo)}</b>Same money in ${esc(BENCH)}</div><div><b>${usd(put)}</b>${o||from?"Starting value and added":"You put in"}</div>`+
+  $("vs").innerHTML=`${up>=0?"Up":"Down"} ${usd(Math.abs(up))} overall${put>0?`<span class="pill ${cls(up)}">${Math.abs(up/put*100).toFixed(1)}%</span>`:""}<small>on ${usd(put)} ${from?"(value on the start date plus later deposits)":o?"starting value and added":"you put in"}${since}</small>`}
+ $("facts").innerHTML=`<div><b>${usd(voo)}</b>Same money in ${esc(BENCH)}</div><div><b>${usd(put)}</b>${from?"Your value on the start date plus later deposits":o?"Starting value and added":"You put in"}</div>`+
   (o&&o.gain!=null?`<div><b class="${cls(o.gain)}">${signed(o.gain)}</b>Gain over what you paid${o.missing.length?`<br>not counting earlier gain on ${esc(o.missing.join(", "))}`:""}</div>`:"");
 }
 // For holdings you had before tracking began: the gain since then, plus what they had already gained
