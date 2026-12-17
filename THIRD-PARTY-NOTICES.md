@@ -9,7 +9,7 @@ Included as site/chart-4.4.1.min.js. https://www.chartjs.org
 
 MIT License
 
-Copyright (c) 2014-2023 Chart.js Contributors
+Copyright (c) 2014-2022 Chart.js Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
