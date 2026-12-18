@@ -367,6 +367,8 @@ function demoData(){
   ACME:{...f("Example company",[100,0,0],[100,0,0],[0,100,0]),company:true}};
  order.forEach(k=>{const a=acc[k];a.holdings=mix[k].map(([s,w])=>({symbol:s,shares:Math.round(a.value*w/demoQuotes[s].price*1000)/1000,close:demoQuotes[s].price}));
   a.cash=Math.round((a.value-a.holdings.reduce((x,h)=>x+h.shares*h.close,0))*100)/100;a.recent=[];a.lastTxn=last;
+  // Began with a balance and no price paid, so the totals read "Starting value and added"
+  a.started={date:a.dates[0],only:false,paid:0,paidValue:0,missing:[]};
   // Made-up starting points for the month, year and all-time views
   const invested=a.holdings.reduce((x,h)=>x+h.shares*h.close,0);a.positions={};
   // How much the made-up account moved since the month or year began, leaving deposits out
