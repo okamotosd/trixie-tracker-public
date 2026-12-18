@@ -17,7 +17,7 @@ export function fakeSheet(today = '2026-12-14') {
     } }),
     getLastRow: () => rows.length,
     getMaxRows: () => 100000, getMaxColumns: () => 100,
-    insertRowsAfter() {}, insertColumnsAfter() {},
+    insertRowsAfter() {}, insertColumnsAfter() {}, clearContents: () => { rows.length = 0; },
     deleteRow: n => rows.splice(n - 1, 1),
     getRange: (r, c, nr = 1, nc = 1) => ({
       setNumberFormat() {},
@@ -30,6 +30,7 @@ export function fakeSheet(today = '2026-12-14') {
     })
   });
   const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const logs = [];
   const store = new Map(), props = new Map([['TOKEN', 't']]);
   const cache = { get: k => store.get(k) ?? null, put: (k, v) => store.set(k, v), remove: k => store.delete(k),
     putAll: o => Object.entries(o).forEach(([k, v]) => store.set(k, v)),
@@ -50,7 +51,7 @@ export function fakeSheet(today = '2026-12-14') {
         : Math.abs(new Date(d) - (Date.now() - 86400000)) < 5000 ? shift(today, -1) : day;
     } },
     UrlFetchApp: { fetch() { throw new Error('no network here'); } },
-    Logger: { log() {} }
+    Logger: { log: m => logs.push(String(m)) }
   });
   const shift = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
   vm.runInContext(code, gs);
@@ -68,7 +69,7 @@ export function fakeSheet(today = '2026-12-14') {
   gs.yahooProfile_ = () => null;
   const lastDay = () => tabs['Portfolio Prices'].at(-1)[0];
   return {
-    tabs,
+    tabs, logs, gs,
     post: body => JSON.parse(gs.doPost({ postData: { contents: JSON.stringify({ token: 't', ...body }) } }).text),
     close: sym => price(sym, lastDay()),
     firstPriceDay: () => tabs['Portfolio Prices'][1][0]

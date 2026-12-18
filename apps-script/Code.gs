@@ -1,7 +1,8 @@
-// My investments: the web app behind site/portfolio.html. Current version: v20.
+// My investments: the web app behind site/portfolio.html. Current version: v21.
 // Paste into Extensions > Apps Script inside your Google Sheet, replacing all of the old code.
 // Then Deploy > Manage deployments > New version. Set a Script Property named TOKEN
 // (Project Settings > Script Properties). Run installDailyPriceUpdate once.
+// v21 fills Portfolio Funds for every new ticker (no 10 a run), names each one it cannot fill in the log and on a Portfolio Notes tab, and adds fillFundsNow to run by hand.
 // v20 can start from an empty Sheet: add accounts and what you already own from the page.
 // v19 sends each holding's trades, so the page can explain the gap against any ticker.
 // v18 takes the token only in the request body, so it is never part of a web address.
@@ -136,7 +137,7 @@ function fetchSplits_(sym, start, end) {
 //   Portfolio Prices         one row per trading day, one column per symbol, actual closes
 //   Portfolio VOO Dividends  VOO ex-dividend dates and amounts, for the S&P 500 line
 // updatePortfolioPrices adds new days from Yahoo. installDailyPriceUpdate runs it every morning.
-const PF = { funds: 'Portfolio Funds', accounts: 'Portfolio Accounts', txns: 'Portfolio Txns', prices: 'Portfolio Prices', divs: 'Portfolio VOO Dividends' };
+const PF = { funds: 'Portfolio Funds', accounts: 'Portfolio Accounts', txns: 'Portfolio Txns', prices: 'Portfolio Prices', divs: 'Portfolio VOO Dividends', notes: 'Portfolio Notes' };
 
 // fresh: skip the saved answer and read the Sheet again
 function portfolio_(fresh) {
@@ -407,7 +408,10 @@ const DEVELOPED = ['Canada', 'United Kingdom', 'Ireland', 'France', 'Germany', '
   'Luxembourg', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Italy', 'Spain', 'Portugal', 'Austria', 'Japan', 'Australia',
   'New Zealand', 'Singapore', 'Hong Kong', 'Israel', 'South Korea', 'Bermuda'];
 
-function fillFunds_(txns) {
+// Looks up every held ticker with no row, until budgetMs is spent. Nothing is skipped quietly: a ticker
+// Yahoo cannot sort, or one left for the next run, is logged and listed on the Portfolio Notes tab.
+// Returns { added, skipped: [[ticker, why]], left }.
+function fillFunds_(txns, budgetMs) {
   const held = {};
   txns.forEach(t => {
     if (!t.symbol) return;
@@ -419,15 +423,65 @@ function fillFunds_(txns) {
   Object.keys(held).forEach(a => Object.keys(held[a].shares).forEach(k => {
     if (held[a].shares[k] > 0.001 && !have[k] && want.indexOf(k) < 0) want.push(k);
   }));
-  // At most 10 a run, to stay well inside the script time limit
-  const rows = want.slice(0, 10).map(k => fundRow_(k, yahooProfile_(k))).filter(r => r);
-  if (!rows.length) return;
-  let sh = ss.getSheetByName(PF.funds);
-  if (!sh) { sh = ss.insertSheet(PF.funds); sh.getRange(1, 1, 1, FUND_HEAD.length).setValues([FUND_HEAD]); }
-  const last = sh.getLastRow();
-  if (sh.getMaxRows() < last + rows.length) sh.insertRowsAfter(sh.getMaxRows(), last + rows.length - sh.getMaxRows());
-  sh.getRange(last + 1, 1, rows.length, FUND_HEAD.length).setValues(rows);
-  Logger.log('Portfolio Funds: added ' + rows.map(r => r[0]).join(', ') + '.');
+  // Stop starting lookups when the time is used up, to stay inside the 6 minute script limit
+  const stopAt = Date.now() + (budgetMs || 150000);
+  const rows = [], skipped = [];
+  let i = 0;
+  for (; i < want.length && Date.now() < stopAt; i++) {
+    const r = yahooProfile_(want[i]), row = fundRow_(want[i], r);
+    if (row) rows.push(row); else skipped.push([want[i], fundWhy_(r)]);
+  }
+  const left = want.length - i;
+  if (rows.length) {
+    let sh = ss.getSheetByName(PF.funds);
+    if (!sh) { sh = ss.insertSheet(PF.funds); sh.getRange(1, 1, 1, FUND_HEAD.length).setValues([FUND_HEAD]); }
+    const last = sh.getLastRow();
+    if (sh.getMaxRows() < last + rows.length) sh.insertRowsAfter(sh.getMaxRows(), last + rows.length - sh.getMaxRows());
+    sh.getRange(last + 1, 1, rows.length, FUND_HEAD.length).setValues(rows);
+    Logger.log('Portfolio Funds: added ' + rows.map(r => r[0]).join(', ') + '.');
+  }
+  skipped.forEach(s => Logger.log('Portfolio Funds: could not fill ' + s[0] + '. ' + s[1]));
+  if (left) Logger.log('Portfolio Funds: ' + left + ' ticker(s) not tried yet (out of time): ' + want.slice(i).join(', ') + '. Run fillFundsNow or wait for tomorrow.');
+  if (!want.length) Logger.log('Portfolio Funds: every held ticker already has a row.');
+  writeFundNotes_(ss, skipped, want.slice(i));
+  return { added: rows.map(r => r[0]), skipped: skipped, left: left };
+}
+
+// The Portfolio Notes tab holds only the latest run: what could not be filled and what was not tried.
+// It is made when there is something to say, and left holding a one line "all filled" otherwise.
+function writeFundNotes_(ss, skipped, untried) {
+  let sh = ss.getSheetByName(PF.notes);
+  if (!sh && !skipped.length && !untried.length) return;
+  if (!sh) sh = ss.insertSheet(PF.notes);
+  const when = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm');
+  const rows = [['Ticker', 'Status', 'What to do', 'Last run']];
+  skipped.forEach(s => rows.push([s[0], s[1], 'Add a row for it on Portfolio Funds by hand. The script never changes a row you added.', when]));
+  untried.forEach(k => rows.push([k, 'Not tried yet, the run ran out of time.', 'Run fillFundsNow, or wait for the next daily run.', when]));
+  if (rows.length === 1) rows.push(['', 'Every held ticker has a row on Portfolio Funds.', '', when]);
+  if (sh.getLastRow() > 0) sh.clearContents();
+  sh.getRange(1, 1, rows.length, 4).setValues(rows);
+}
+
+// Why fundRow_ gave nothing for this Yahoo answer (r may be null). Plain words for the log and the Notes tab.
+function fundWhy_(r) {
+  if (!r || !r.price) return 'Yahoo gave no answer for this ticker (unknown ticker, or Yahoo refused the request).';
+  const kind = String(r.price.quoteType || '');
+  if (kind === 'EQUITY') return 'Yahoo gave no usable data for this stock.';
+  if (kind === 'ETF' || kind === 'MUTUALFUND') return 'Yahoo has no stock and bond split for this fund, so its mix is unknown.';
+  return 'Yahoo calls this "' + (kind || 'unknown') + '", not a stock or fund.';
+}
+
+// Run by hand from the Apps Script editor (pick fillFundsNow, press Run). Same as the daily fill, with
+// the most time the script is allowed, then a message saying what happened.
+function fillFundsNow() {
+  const res = fillFunds_(readPortfolio_().txns, 270000);
+  const msg = 'Added ' + res.added.length + '. Could not fill ' + res.skipped.length +
+    (res.skipped.length ? ' (' + res.skipped.map(s => s[0]).join(', ') + ', see Portfolio Notes)' : '') +
+    '. Not tried yet ' + res.left + '.';
+  Logger.log(msg);
+  try { SpreadsheetApp.getActiveSpreadsheet().toast(msg, 'Portfolio Funds', 20); } catch (err) { }
+  try { cacheDelBig_(CacheService.getScriptCache(), 'pf12'); } catch (err) { }
+  return res;
 }
 
 // No Google services. r: one Yahoo quoteSummary result. Returns a row for Portfolio Funds, or null.
